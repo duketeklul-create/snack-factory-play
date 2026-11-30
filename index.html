@@ -86,6 +86,9 @@ h1{font:400 30px/1.05 'Lilita One',sans-serif;color:#fff;margin:2px 0 0;text-ali
 .unlock{display:flex;gap:12px;align-items:center;background:var(--cell);border-radius:16px;padding:10px;margin:6px 0}.unlock svg{width:56px;height:56px;flex:none}
 .offer{display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,#ffe48a,#ffc9e3);color:#3a1d10;border-radius:16px;padding:12px;margin-bottom:6px}.offer .t{flex:1}.offer small{display:block;font-size:13px}
 .rar{font:400 13px 'Lilita One'}
+.claimall{width:100%;justify-content:center;min-height:50px;font-size:17px;margin:6px 0 2px;background:linear-gradient(120deg,#ffe48a,#ffc531);animation:glow 1.6s ease-in-out infinite}
+@keyframes glow{50%{box-shadow:0 4px 0 rgba(0,0,0,.25),0 0 0 6px rgba(255,197,49,.45)}}
+@media (prefers-reduced-motion:reduce){.claimall{animation:none}}
 .ri{display:inline-flex;width:22px;height:22px;flex:none}.req .ri{width:34px;height:34px}.ri svg{width:100%!important;height:100%!important}
 .ri[data-f="2"] svg{filter:hue-rotate(120deg)}.ri[data-f="3"] svg{filter:hue-rotate(205deg)}.ri[data-f="4"] svg{filter:hue-rotate(48deg) brightness(1.05)}.ri[data-f="5"]{border-radius:50%;background:conic-gradient(#ff6fa5,#ffd23c,#3ccf8e,#5b7cff,#ff6fa5)}
 .acct{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;margin:0;min-height:24px;flex-wrap:wrap;justify-content:center}.acct svg{width:20px;height:20px}
@@ -518,7 +521,7 @@ const ACH=[
 ];
 const achVal=a=>a.k==='best'?S.best:a.k==='upgrades'?S.up.oven+S.up.regen+S.up.pantry+S.up.income:S.stats[a.k]||0;
 const achCan=a=>{const t=S.ach[a.k]||0;return t<a.tiers.length&&achVal(a)>=a.tiers[t]};
-const claimable=()=>{ensureDaily();const d=S.daily.goals.filter(g=>!g.c&&dProg(g)>=g.n).length+(!S.daily.bonus&&S.daily.goals.every(g=>g.c)?1:0);return d+ACH.filter(achCan).length};
+const claimable=()=>{ensureDaily();const d=S.daily.goals.filter(g=>!g.c&&dProg(g)>=g.n).length+(!S.daily.bonus&&S.daily.goals.every(g=>g.c)?1:0);return d+ACH.reduce((s,a)=>{let t=S.ach[a.k]||0,c=0;while(t<a.tiers.length&&achVal(a)>=a.tiers[t]){t++;c++}return s+c},0)};
 let goalsTab='daily';
 const openGoals=t=>{goalsTab=t||goalsTab;ensureDaily();let body='';
  if(goalsTab==='daily'){body=S.daily.goals.map((g,i)=>{const p=Math.min(dProg(g),g.n),ok=p>=g.n;return`<div class="req">${reqIcon({t:g.t==='ads'?'coins':g.t==='stagesDone'?'merges':g.t})}<div class="t"><b>${dText(g)}</b><div class="pbar"><i style="width:${p/g.n*100}%"></i></div></div><button class="btn" data-act="dclaim" data-i="${i}" ${ok&&!g.c?'':'disabled'}>${g.c?'Done':I.coin+fmt(unit()*2)}</button></div>`}).join('')
@@ -526,7 +529,7 @@ const openGoals=t=>{goalsTab=t||goalsTab;ensureDaily();let body='';
   +`<p>New goals every day. Current streak: ${S.stats.streak} day${S.stats.streak===1?'':'s'}.</p>`}
  else body=ACH.map(a=>{const t=S.ach[a.k]||0,max=t>=a.tiers.length,goal=a.tiers[Math.min(t,a.tiers.length-1)],v=Math.min(achVal(a),goal);
   return`<div class="req">${I.trophy}<div class="t"><b>${a.n}</b> <span class="tier">${'★'.repeat(t)}${'☆'.repeat(a.tiers.length-t)}</span><br><small class="tier">${a.d}: ${fmt(v)}/${fmt(goal)}</small><div class="pbar"><i style="width:${max?100:v/goal*100}%"></i></div></div><button class="btn" data-act="aclaim" data-k="${a.k}" ${achCan(a)?'':'disabled'}>${max?'Max':I.coin+fmt(unit()*3*(t+1))}</button></div>`}).join('');
- open(`<h2>Goals</h2><div class="tabs">${[['daily','Daily'],['ach','Achievements']].map(([k,l])=>`<button data-act="gtab" data-t="${k}" class="${k===goalsTab?'on':''}">${l}</button>`).join('')}</div>${body}<div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
+ const cn=claimable();open(`<h2>Goals</h2>${cn?`<button class="btn claimall" data-act="claimAll">${I.trophy.replace('<svg','<svg style="width:22px;height:22px"')}Claim all · ${cn} reward${cn>1?'s':''}</button>`:''}<div class="tabs">${[['daily','Daily'],['ach','Achievements']].map(([k,l])=>`<button data-act="gtab" data-t="${k}" class="${k===goalsTab?'on':''}">${l}</button>`).join('')}</div>${body}<div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
 
 /* ---------- Sound, music and vibration ---------- */
 const Snd={ctx:null,mi:null,step:0,
@@ -905,6 +908,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'restore':if(NATIVE)Monet.restore();else toast('Nothing to restore in test mode');break;
  case'goals':openGoals();break;case'gtab':openGoals(b.dataset.t);break;
  case'stageinfo':openStageInfo();break;case'complete':completeStage();break;
+ case'claimAll':{ensureDaily();let coins=0,n=0,chest=false,g2=0;
+  for(let pass=0;pass<8&&claimable();pass++){
+   S.daily.goals.forEach(g=>{if(!g.c&&dProg(g)>=g.n){g.c=true;const dc=unit()*2;addCoins(dc);coins+=dc;n++}});
+   if(!S.daily.bonus&&S.daily.goals.every(g=>g.c)){S.daily.bonus=true;const bc=unit()*6;addCoins(bc);coins+=bc;S.freeAt=0;chest=true;n++}
+   for(const a of ACH){while(achCan(a)&&g2++<300){const t=S.ach[a.k]||0;S.ach[a.k]=t+1;const ac=unit()*3*(t+1);addCoins(ac);coins+=ac;n++}}}
+  if(n){Snd.play('win');vib(40);toast(`Claimed ${n} reward${n>1?'s':''}: +${fmt(coins)} coins${chest?' + a free chest':''}`)}openGoals();break}
  case'dclaim':{const g=S.daily.goals[+b.dataset.i];if(g&&!g.c&&dProg(g)>=g.n){g.c=true;const dc=unit()*2;addCoins(dc);toast(`+${fmt(dc)} coins`)}openGoals();break}
  case'dbonus':if(!S.daily.bonus&&S.daily.goals.every(g=>g.c)){S.daily.bonus=true;const bc=unit()*6;addCoins(bc);S.freeAt=0;toast(`+${fmt(bc)} coins and a free chest!`)}openGoals();break;
  case'aclaim':{const a=ACH.find(x=>x.k===b.dataset.k);if(a&&achCan(a)){const t=S.ach[a.k]||0;S.ach[a.k]=t+1;const ac=unit()*3*(t+1);addCoins(ac);toast(`${a.n} ★${t+1}: +${fmt(ac)} coins`)}openGoals();break}
