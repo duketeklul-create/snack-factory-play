@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#e8452c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Snack Factory">
+<title>Snack Factory</title>
+
+<style>
+/* VOICE: playful, juicy, mobile-first casual game
+   IDEA: a bakery counter on red kitchen tiles; snacks merge on a wooden board
+   PICTURE: the 5x7 merge board itself, with hand-drawn SVG snack sprites
+   COLOUR and TYPE: tomato red tiles, butter-cream counter, mustard accent; Lilita One + Nunito
+   LAYOUT: phone column: HUD, board, collection strip, action bar */
+:root{color-scheme:light dark;
+ --bg:light-dark(#e8452c,#3a0f0a);--tile:light-dark(#ee5a40,#44150e);
+ --ink:light-dark(#3a1d10,#fff1e0);--panel:light-dark(#fff8ec,#2a160e);
+ --cell:light-dark(#fbe7c4,#3d2417);--cell2:light-dark(#f4d9aa,#4a2c1c);
+ --wood:light-dark(#b9773f,#7a4a24);--mus:#ffc531;--dark:#3a1d10;--mute:light-dark(#8a6a55,#c9ab92)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:600 16px/1.45 Nunito,system-ui,sans-serif;overflow-x:clip;
+ background:var(--bg);background-image:linear-gradient(45deg,var(--tile) 25%,transparent 25%,transparent 75%,var(--tile) 75%),linear-gradient(45deg,var(--tile) 25%,transparent 25%,transparent 75%,var(--tile) 75%);
+ background-size:56px 56px;background-position:0 0,28px 28px;user-select:none;-webkit-user-select:none}
+.game{max-width:460px;margin:0 auto;padding:12px 12px 20px;display:flex;flex-direction:column;gap:10px;min-height:100%}
+h1{font:400 30px/1.05 'Lilita One',sans-serif;color:#fff;margin:2px 0 0;text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+.hud{display:grid;grid-template-columns:44px 1.25fr 1fr 1.2fr;gap:6px;align-items:center}
+[hidden]{display:none!important}
+.round{width:44px;height:44px;border-radius:50%;background:var(--panel);display:grid;place-items:center;box-shadow:0 3px 0 rgba(0,0,0,.2);flex:none}.round svg{width:24px;height:24px}
+.screen{min-height:100vh;min-height:100dvh;max-width:460px;margin:0 auto}
+.start{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px 16px max(24px,env(safe-area-inset-bottom))}
+.hero{position:relative;width:280px;height:190px}
+.hero .s{position:absolute;width:62px;height:62px;animation:bob 3.2s ease-in-out infinite;filter:drop-shadow(0 4px 0 rgba(0,0,0,.2))}
+.hero .s svg,.hero .big svg{width:100%;height:100%}
+.hero .big{position:absolute;left:65px;top:10px;width:150px;height:150px;animation:bob 2.6s ease-in-out infinite;filter:drop-shadow(0 8px 0 rgba(0,0,0,.22))}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.title{font:400 64px/.92 'Lilita One',sans-serif;color:#fff;text-align:center;margin:0;text-shadow:0 4px 0 #a12a17,0 9px 0 rgba(0,0,0,.25)}
+.play{background:var(--mus);color:var(--dark);font:400 36px/1 'Lilita One';min-width:240px;min-height:76px;border-radius:24px;box-shadow:0 8px 0 #b07d00,0 12px 18px rgba(0,0,0,.25);padding:0 28px}
+.play:active{transform:translateY(5px);box-shadow:0 3px 0 #b07d00}
+.lvlnote{color:#fff;font-weight:800;margin:0;min-height:1.4em}
+.srow{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.sbtn{background:var(--panel);border-radius:18px;min-height:56px;padding:6px 18px;display:flex;align-items:center;gap:8px;font-weight:800;box-shadow:0 5px 0 rgba(0,0,0,.25)}.sbtn svg{width:30px;height:30px}
+.map{display:flex;flex-direction:column;height:100vh;height:100dvh}
+.mhead{display:flex;align-items:center;gap:10px;padding:max(10px,env(safe-area-inset-top)) 12px 10px;color:#fff;font:400 24px 'Lilita One'}
+.mhead b{font-weight:400;flex:1}
+.mcoins{display:flex;align-items:center;gap:4px;background:var(--panel);color:var(--ink);border-radius:14px;padding:6px 10px;font:800 14px Nunito}.mcoins svg{width:18px;height:18px}
+.mscroll{flex:1;overflow-y:auto;overflow-x:hidden;margin:0 10px;border-radius:24px;background:var(--panel);border:5px solid var(--wood);box-shadow:0 6px 0 rgba(0,0,0,.25)}
+.mapc{position:relative;width:100%}
+.band{position:absolute;left:0;right:0;background:var(--zc)}
+:root[data-theme=dark] .band{opacity:.22}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .band{opacity:.22}}
+.zone{position:absolute;bottom:10px;display:flex;align-items:center;gap:6px;background:var(--dark);color:#fff;border-radius:12px;padding:4px 10px 4px 4px;font:800 13px Nunito}.zone svg{width:26px;height:26px}
+.road{position:absolute;inset:0;pointer-events:none}.road path{fill:none;stroke-linecap:round}.r1{stroke:var(--wood);stroke-width:18}.r2{stroke:#fff3d6;stroke-width:5;stroke-dasharray:2 12}
+.node{position:absolute;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;font:400 24px/1 'Lilita One';display:grid;place-items:center;border:4px solid #fff;box-shadow:0 5px 0 rgba(0,0,0,.25)}
+.node svg{width:28px;height:28px}
+.node.done{background:#2fbf71;color:#fff}.node.lock{background:#e9d8c4;color:#9c8670;border-color:#f6ecdf}
+.node.cur{background:var(--mus);color:var(--dark);width:74px;height:74px;margin:-37px 0 0 -37px;font-size:30px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{0%,100%{box-shadow:0 5px 0 rgba(0,0,0,.25),0 0 0 0 rgba(255,197,49,.7)}50%{box-shadow:0 5px 0 rgba(0,0,0,.25),0 0 0 14px rgba(255,197,49,0)}}
+.star{position:absolute;top:-12px;right:-8px;font-style:normal;color:#ffc531;font-size:20px;text-shadow:0 2px 0 #a46a00}
+.mfoot{padding:16px 10px max(18px,env(safe-area-inset-bottom));display:flex;justify-content:center}
+.tog{width:58px;height:34px;border-radius:20px;background:#cbb9a6;position:relative;flex:none;transition:background .2s}.tog i{position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:#fff;transition:left .2s;box-shadow:0 2px 0 rgba(0,0,0,.2)}
+.tog[aria-pressed=true]{background:#2fbf71}.tog[aria-pressed=true] i{left:27px}
+.pill{background:var(--panel);border-radius:16px;padding:6px 10px;display:flex;align-items:center;gap:6px;box-shadow:0 3px 0 rgba(0,0,0,.2)}
+.pill svg{width:24px;height:24px;flex:none}.pill b{font:400 19px/1 'Lilita One';white-space:nowrap}
+.pill small{display:block;font-size:12px;color:var(--mute);white-space:nowrap;line-height:1.2}
+.lvl{display:flex;align-items:center;gap:8px;color:#fff;font-weight:800;font-size:14px}
+.bar{flex:1;height:10px;border-radius:9px;background:rgba(0,0,0,.25);overflow:hidden}.bar i{display:block;height:100%;background:var(--mus);border-radius:9px;transition:width .3s}
+.board{background:var(--wood);padding:8px;border-radius:22px;box-shadow:0 8px 0 rgba(0,0,0,.25),inset 0 2px 0 rgba(255,255,255,.2);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;touch-action:none}
+.cell{aspect-ratio:1;border-radius:12px;background:var(--cell);box-shadow:inset 0 3px 0 var(--cell2);position:relative;display:grid;place-items:center}
+.cell:nth-child(odd){background:var(--cell2);box-shadow:inset 0 3px 0 rgba(0,0,0,.06)}
+.it{width:86%;height:86%;position:relative;cursor:grab;filter:drop-shadow(0 3px 0 rgba(0,0,0,.18))}.it svg{width:100%;height:100%;display:block}
+.it b{position:absolute;right:-3px;bottom:-3px;background:var(--dark);color:#fff;font:400 11px/1 'Lilita One';border-radius:8px;padding:3px 5px}
+.cell.hint{box-shadow:inset 0 0 0 3px var(--mus)}.cell.lift .it{opacity:.25}
+.ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-60%) scale(1.15);filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
+.coll{display:flex;gap:4px;background:rgba(0,0,0,.18);border-radius:14px;padding:6px}
+.coll div{flex:1;aspect-ratio:1}.coll svg{width:100%;height:100%}.coll div{position:relative}.coll .lock svg{filter:brightness(0);opacity:.28}.coll em{position:absolute;inset:auto 0 -2px;text-align:center;font:400 10px/1 'Lilita One';color:#fff;font-style:normal;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.coll .locked:after{content:'';position:absolute;top:0;right:0;width:9px;height:9px;border-radius:2px;background:#3a1d10;box-shadow:0 -3px 0 -1px #3a1d10}
+.unlock{display:flex;gap:12px;align-items:center;background:var(--cell);border-radius:16px;padding:10px;margin:6px 0}.unlock svg{width:56px;height:56px;flex:none}
+.offer{display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,#ffe48a,#ffc9e3);color:#3a1d10;border-radius:16px;padding:12px;margin-bottom:6px}.offer .t{flex:1}.offer small{display:block;font-size:13px}
+.rar{font:400 13px 'Lilita One'}
+.acct{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;margin:0;min-height:24px;flex-wrap:wrap;justify-content:center}.acct svg{width:20px;height:20px}
+.link{background:none;color:#fff;text-decoration:underline;font-weight:800;min-height:32px;padding:0 4px}
+.logins{display:flex;flex-direction:column;gap:10px;margin-top:6px}
+.login{display:flex;align-items:center;gap:12px;min-height:54px;border-radius:14px;padding:0 16px;font-weight:800;font-size:16px;box-shadow:0 4px 0 rgba(0,0,0,.2)}.login svg{width:28px;height:28px;flex:none}
+.login.g{background:#fff;color:#1f1f1f;border:1px solid #ddd}.login.a{background:#111;color:#fff}.login.guest{background:var(--cell);color:var(--ink)}
+.warn{background:#fff1d6;color:#3a1d10;border:2px solid #e8a400;border-radius:14px;padding:12px;font-size:15px}.warn ul{margin:6px 0;padding-left:20px}
+.agree{display:flex;gap:10px;align-items:flex-start;margin:12px 0 4px;font-weight:800;cursor:pointer}.agree input{width:24px;height:24px;flex:none;accent-color:#2fbf71;margin:0}
+.tabs button{font-size:13px;padding:0 2px}
+.vip{background:linear-gradient(150deg,#3a1d10,#6b2f14);color:#fff;border-radius:20px;padding:16px;text-align:center}.vip>svg{width:64px;height:64px}
+.vip h3{font:400 24px 'Lilita One';margin:4px 0 8px;color:#ffc531}.vip ul{text-align:left;margin:0 0 12px;padding-left:20px;line-height:1.7}.vip small{display:block;opacity:.8;margin-top:10px;font-size:12px}
+.vip .row{border-top-color:rgba(255,255,255,.2);text-align:left}.vip .row small{color:#f3dcc8;margin:0}
+.big2{font-size:17px;min-height:52px;width:100%;justify-content:center}
+.vipb{background:linear-gradient(140deg,#ffe48a,#ffc531)}
+.cal{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.day{background:var(--cell);border-radius:14px;padding:6px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800}.day svg{width:28px;height:28px}.day small{font-size:11px;color:var(--mute)}
+.day.got{opacity:.45}.day.today{background:var(--mus);color:var(--dark);box-shadow:0 0 0 3px var(--dark)}.day.today small{color:var(--dark)}
+.day:last-child{grid-column:span 1;background:linear-gradient(140deg,#c9f5ef,#ffe48a)}
+.hand{position:fixed;left:-22px;top:-22px;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.9);box-shadow:0 0 0 7px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.3);pointer-events:none;z-index:45}
+.coll-t{color:#fff;font-size:13px;font-weight:800;margin:0 0 -6px 4px}
+.acts{display:grid;grid-template-columns:1fr 1fr 1.35fr 1fr 1fr;gap:6px;margin-top:auto}
+.stage{background:var(--panel);border-radius:18px;padding:8px 10px;display:flex;align-items:center;gap:10px;box-shadow:0 4px 0 rgba(0,0,0,.2);cursor:pointer;min-height:62px}
+.stage.ready{box-shadow:0 0 0 3px var(--mus),0 4px 0 rgba(0,0,0,.2)}
+.sn{font:400 22px/1 'Lilita One';white-space:nowrap}.sn small{display:block;font:800 11px/1.3 Nunito;color:var(--mute)}
+.chips{flex:1;display:flex;gap:5px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:3px;background:var(--cell);border-radius:10px;padding:3px 7px 3px 4px;font:800 13px Nunito;white-space:nowrap}
+.chip svg{width:22px;height:22px;flex:none}.chip.done{background:#c9f0d4;color:#1d5b33}
+.stage .btn{min-height:42px;padding:6px 12px}
+.pbar{height:8px;border-radius:8px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden;margin-top:5px}.pbar i{display:block;height:100%;background:#2fbf71;border-radius:8px}
+.badge.red{background:#e8452c}
+.req{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.req svg{width:34px;height:34px;flex:none}.req .t{flex:1}
+.tier{font-size:12px;color:var(--mute);font-weight:800}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.act{background:var(--panel);border-radius:18px;min-height:64px;padding:6px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 5px 0 rgba(0,0,0,.25);font-weight:800;font-size:13px;position:relative}
+.act:active,.btn:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+.act svg{width:28px;height:28px}
+.act.main{background:var(--mus);color:var(--dark);font:400 21px/1 'Lilita One'}.act.main span{font:800 12px Nunito;display:flex;align-items:center;gap:2px}.act.main span svg{width:16px;height:16px}
+.badge{position:absolute;top:-6px;right:-4px;background:#2fbf71;color:#fff;font:400 11px/1 'Lilita One';padding:4px 6px;border-radius:9px}
+.badge.on{background:#7b3fe4}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.note{color:#fff;opacity:.85;font-size:13px;text-align:center;margin:0}
+.ov{position:fixed;inset:0;background:rgba(20,8,4,.6);display:none;align-items:flex-end;justify-content:center;z-index:40;padding:12px}
+.ov.on{display:flex}
+.box{background:var(--panel);width:100%;max-width:440px;max-height:88vh;overflow:auto;border-radius:24px;padding:18px;box-shadow:0 10px 0 rgba(0,0,0,.3)}
+.box h2{font:400 26px/1.1 'Lilita One';margin:0 0 4px}.box p{margin:4px 0 12px;color:var(--mute)}
+.row{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}
+.row .t{flex:1}.row .t b{display:block}.row .t small{color:var(--mute);font-size:13px}
+.btn{background:var(--mus);color:var(--dark);border-radius:14px;min-height:44px;padding:8px 14px;font-weight:800;box-shadow:0 4px 0 rgba(0,0,0,.25);display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.btn svg{width:18px;height:18px}.btn.ad{background:#7b3fe4;color:#fff}.btn.ghost2{background:transparent;box-shadow:none;color:var(--mute)}
+.btn[disabled]{opacity:.45;pointer-events:none}
+.tabs{display:flex;gap:6px;margin:8px 0}.tabs button{flex:1;min-height:44px;border-radius:12px;background:var(--cell);font-weight:800}.tabs button.on{background:var(--dark);color:#fff}
+.big{width:120px;height:120px;margin:4px auto 8px;display:block}
+.odds{width:100%;border-collapse:collapse;font-size:14px}.odds td{padding:6px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.odds td:last-child{text-align:right;font-weight:800}
+.cta{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:8px}
+.toast{position:fixed;left:50%;top:14px;transform:translateX(-50%);background:var(--dark);color:#fff;padding:10px 16px;border-radius:14px;font-weight:800;z-index:60;opacity:0;transition:opacity .25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1}
+.float{position:fixed;z-index:55;pointer-events:none;font:400 18px 'Lilita One';color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.4)}
+.adscreen{text-align:center;padding:30px 0}.adscreen .n{font:400 64px/1 'Lilita One'}
+@keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+.shake{animation:shake .25s 3}
+@media (prefers-reduced-motion:reduce){.shake,.hero .s,.hero .big,.node.cur{animation:none}.bar i{transition:none}}
+</style>
+<style>
+@font-face{font-family:'Lilita One';src:url(fonts/lilita-one.woff2) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-600.woff2) format('woff2');font-weight:600;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-800.woff2) format('woff2');font-weight:800;font-display:swap}
+.game{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
+</style>
+</head>
+<body>
+<section class="screen start" id="sStart">
+  <div class="hero" id="hero"></div>
+  <h1 class="title">Snack<br>Factory</h1>
+  <button class="play" data-act="startPlay">Play</button>
+  <p class="lvlnote" id="startLvl"></p>
+  <div class="srow">
+    <button class="sbtn" data-act="startAch" id="bAch"></button>
+    <button class="sbtn" data-act="options" id="bOpt"></button>
+    <button class="sbtn vipb" data-act="startVip" id="bVip"></button>
+  </div>
+  <p class="acct" id="acctLine"></p>
+</section>
+<section class="screen map" id="sMap" hidden>
+  <header class="mhead"><button class="round" data-act="toStart" aria-label="Back to start" id="bBack"></button><b>Level map</b><span class="mcoins" id="mCoins"></span></header>
+  <div class="mscroll" id="mScroll"><div class="mapc" id="mapc"></div></div>
+  <div class="mfoot"><button class="play" data-act="toGame" id="mPlay">Play</button></div>
+</section>
+<main class="game" id="sGame" hidden>
+  <div class="hud">
+    <button class="round" data-act="toMap" aria-label="Level map" id="bMap"></button>
+    <div class="pill" id="pc"></div>
+    <div class="pill" id="pg"></div>
+    <div class="pill" id="pe"></div>
+  </div>
+  <div class="lvl"><span id="lv">Chef rank 1</span><div class="bar"><i id="xp"></i></div></div>
+  <div class="stage" id="stage" data-act="stageinfo"></div>
+  <div class="board" id="board"></div>
+  <div class="coll" id="coll"></div>
+  <div class="acts">
+    <button class="act" data-act="shop" id="aShop"></button>
+    <button class="act" data-act="goals" id="aGoals"></button>
+    <button class="act main" data-act="bake" id="aBake">Bake<span></span></button>
+    <button class="act" data-act="chest" id="aChest"></button>
+    <button class="act" data-act="boost" id="aBoost"></button>
+  </div>
+  <p class="note">Prototype: ads and purchases are simulated. Drag matching snacks together to merge.</p>
+</main>
+<div class="ov" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast"></div>
+<script src="config.js"></script>
+<script>
+(()=>{
+const NAMES=['Flour','Dough','Bread','Sandwich','Burger','Pizza','Donut','Cupcake','Layer Cake','Golden Feast'];
+const S3='stroke-width="3" stroke-linejoin="round"';
+const SPR=[
+`<path d="M18 18h28l4 36H14z" fill="#f3ead8" stroke="#8a6a45" ${S3}/><path d="M18 18l4-6h20l4 6" fill="#e6d7bb" stroke="#8a6a45" ${S3}/><path d="M32 30v16M32 34l-5-4M32 34l5-4M32 40l-5-4M32 40l5-4" stroke="#d9a430" stroke-width="3" stroke-linecap="round" fill="none"/>`,
+`<ellipse cx="32" cy="40" rx="22" ry="14" fill="#f5deb0" stroke="#a87b46" stroke-width="3"/><ellipse cx="25" cy="35" rx="8" ry="3" fill="#fff6e0"/>`,
+`<path d="M10 42c0-14 10-22 22-22s22 8 22 22v8H10z" fill="#d8913f" stroke="#7a4318" ${S3}/><path d="M22 30l4 6M32 27l3 7M42 30l2 6" stroke="#f2c37e" stroke-width="3" stroke-linecap="round"/>`,
+`<path d="M10 48L32 14l22 34z" fill="#f2d39a" stroke="#7a4318" ${S3}/><path d="M17 41h30" stroke="#6cc04a" stroke-width="5"/><path d="M21 35h22" stroke="#e8452c" stroke-width="4"/>`,
+`<path d="M12 30c0-12 9-18 20-18s20 6 20 18z" fill="#e39a3b" stroke="#7a4318" ${S3}/><path d="M10 33h44l-3 5-4-3-4 3-4-3-4 3-4-3-4 3-4-3-4 3-4-3z" fill="#6cc04a"/><rect x="11" y="37" width="42" height="8" rx="4" fill="#6b3a1e"/><path d="M12 47h40v3c0 4-4 6-8 6H20c-4 0-8-2-8-6z" fill="#e39a3b" stroke="#7a4318" ${S3}/><circle cx="24" cy="20" r="1.8" fill="#fff3d0"/><circle cx="32" cy="17" r="1.8" fill="#fff3d0"/><circle cx="40" cy="21" r="1.8" fill="#fff3d0"/>`,
+`<path d="M10 14q22-8 44 0L32 56z" fill="#ffcf4a" stroke="#b86a1c" ${S3}/><path d="M10 14q22-8 44 0" stroke="#d58a32" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="26" cy="24" r="4" fill="#d8342a"/><circle cx="38" cy="26" r="4" fill="#d8342a"/><circle cx="32" cy="38" r="3.5" fill="#d8342a"/>`,
+`<circle cx="32" cy="34" r="22" fill="#d99a52" stroke="#7a4318" stroke-width="3"/><path d="M13 31a19 17 0 0 1 38 0c0 4-3 6-5 4s-4 3-7 1-4 3-8 1-5 3-8 0-4 2-6 0-4-2-4-6z" fill="#ff7fb0"/><circle cx="32" cy="33" r="7" style="fill:var(--cell)" stroke="#7a4318" stroke-width="3"/><path d="M20 24l3 2M42 22l-2 3M24 38l3-1M41 37l2 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
+`<path d="M16 34h32l-4 22H20z" fill="#6fb6e8" stroke="#2c5d86" ${S3}/><path d="M24 36l2 18M32 36v18M40 36l-2 18" stroke="#2c5d86" stroke-width="2"/><path d="M14 34c-2-8 6-12 10-10 0-8 16-8 16 0 4-2 12 2 10 10z" fill="#fff0f6" stroke="#c46a8e" ${S3}/><circle cx="32" cy="14" r="5" fill="#e8452c"/>`,
+`<rect x="10" y="34" width="44" height="20" rx="3" fill="#ffd8e6" stroke="#9b4466" stroke-width="3"/><rect x="18" y="20" width="28" height="14" rx="3" fill="#fff4e2" stroke="#9b4466" stroke-width="3"/><path d="M10 40q5 5 11 0t11 0 11 0 11 0" stroke="#e8558c" stroke-width="4" fill="none"/><path d="M32 8v12" stroke="#3a7bd5" stroke-width="3"/><path d="M32 3c3 3 2 6 0 6s-3-3 0-6z" fill="#ffb020"/>`,
+`<rect x="10" y="32" width="44" height="22" rx="4" fill="#ffd34d" stroke="#a46a00" stroke-width="3"/><path d="M10 40q5 5 11 0t11 0 11 0 11 0" stroke="#fff3b0" stroke-width="4" fill="none"/><path d="M16 28l4-16 8 10 4-12 4 12 8-10 4 16z" fill="#ffc531" stroke="#a46a00" ${S3}/><circle cx="32" cy="21" r="3" fill="#e8452c"/><path d="M54 10l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff"/>`
+];
+const spr=l=>`<svg viewBox="0 0 64 64">${SPR[l-1]}</svg>`;
+const I={
+ coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc531" stroke="#a46a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#a46a00" stroke-width="2"/></svg>',
+ gem:'<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z" fill="#4fd1c5" stroke="#1d6b66" stroke-width="2" stroke-linejoin="round"/><path d="M2 9h20M9 3l3 6 3-6M12 9v13" stroke="#1d6b66" stroke-width="1.4" fill="none"/></svg>',
+ bolt:'<svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z" fill="#ffd84a" stroke="#a46a00" stroke-width="2" stroke-linejoin="round"/></svg>',
+ chest:'<svg viewBox="0 0 64 64"><rect x="8" y="26" width="48" height="28" rx="4" fill="#a8622b" stroke="#5a2f10" stroke-width="3"/><path d="M8 28c0-10 8-16 24-16s24 6 24 16z" fill="#c47a3a" stroke="#5a2f10" stroke-width="3"/><rect x="28" y="20" width="8" height="34" fill="#ffc531" stroke="#a46a00" stroke-width="2"/><rect x="26" y="30" width="12" height="10" rx="2" fill="#ffd84a" stroke="#a46a00" stroke-width="2"/></svg>',
+ shop:'<svg viewBox="0 0 64 64"><path d="M8 24l6-12h36l6 12z" fill="#e8452c" stroke="#7a1d10" stroke-width="3" stroke-linejoin="round"/><rect x="12" y="24" width="40" height="28" rx="3" fill="#fff1d6" stroke="#7a4318" stroke-width="3"/><rect x="26" y="34" width="12" height="18" fill="#b9773f" stroke="#7a4318" stroke-width="3"/></svg>',
+ merge:'<svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="4" fill="#ffc531" stroke="#a46a00" stroke-width="2"/><circle cx="18" cy="7" r="4" fill="#ffc531" stroke="#a46a00" stroke-width="2"/><path d="M7 12l5 4 5-4" fill="none" stroke="#7a4318" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="19" r="4" fill="#ff7a3a" stroke="#a4400f" stroke-width="2"/></svg>',
+ trophy:'<svg viewBox="0 0 64 64"><path d="M18 10h28v14c0 10-6 16-14 16s-14-6-14-16z" fill="#ffc531" stroke="#a46a00" stroke-width="3" stroke-linejoin="round"/><path d="M18 16H8c0 10 6 14 12 14M46 16h10c0 10-6 14-12 14" fill="none" stroke="#a46a00" stroke-width="3"/><rect x="28" y="40" width="8" height="8" fill="#a46a00"/><rect x="20" y="48" width="24" height="8" rx="2" fill="#7a4318"/></svg>',
+ cloud:'<svg viewBox="0 0 24 24"><path d="M7 19h11a4 4 0 0 0 .5-8A6 6 0 0 0 7 9.5 4.8 4.8 0 0 0 7 19z" fill="#c9e4ff" stroke="#2b5d8a" stroke-width="2" stroke-linejoin="round"/><path d="M12 16v-5M9.5 13.5L12 11l2.5 2.5" fill="none" stroke="#2b5d8a" stroke-width="2" stroke-linecap="round"/></svg>',
+ phone:'<svg viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="3" fill="#fff8ec" stroke="#3a1d10" stroke-width="2"/><path d="M10 18h4" stroke="#3a1d10" stroke-width="2" stroke-linecap="round"/></svg>',
+ play:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#2fbf71"/><path d="M10 7.5l6 4.5-6 4.5z" fill="#fff"/></svg>',
+ gc:'<svg viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="11" rx="5.5" fill="#3a3a3c"/><path d="M7 10.5v4M5 12.5h4" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1.3" fill="#fff"/><circle cx="18" cy="13.8" r="1.3" fill="#fff"/></svg>',
+ crown:'<svg viewBox="0 0 64 64"><path d="M8 48l-2-30 14 12 12-20 12 20 14-12-2 30z" fill="#ffc531" stroke="#a46a00" stroke-width="3" stroke-linejoin="round"/><rect x="8" y="48" width="48" height="8" rx="2" fill="#e8a400" stroke="#a46a00" stroke-width="3"/><circle cx="32" cy="36" r="4" fill="#e8452c"/><circle cx="18" cy="40" r="3" fill="#4fd1c5"/><circle cx="46" cy="40" r="3" fill="#4fd1c5"/></svg>',
+ gear:'<svg viewBox="0 0 64 64"><path d="M28 6h8l2 8 6 3 7-4 6 6-4 7 3 6 8 2v8l-8 2-3 6 4 7-6 6-7-4-6 3-2 8h-8l-2-8-6-3-7 4-6-6 4-7-3-6-8-2v-8l8-2 3-6-4-7 6-6 7 4 6-3z" fill="#9aa7b8" stroke="#3d4a5c" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#3d4a5c" stroke-width="3"/></svg>',
+ map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="#9fdc8a" stroke="#2e6b2a" stroke-width="2" stroke-linejoin="round"/><path d="M9 3v15M15 6v15" stroke="#2e6b2a" stroke-width="2"/><circle cx="12" cy="11" r="2.4" fill="#e8452c"/></svg>',
+ back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#3a1d10" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ rocket:'<svg viewBox="0 0 64 64"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" fill="#7b3fe4" stroke="#2d1263" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="24" r="5" fill="#fff"/><path d="M22 40l-8 10 12-2zM42 40l8 10-12-2z" fill="#ffc531" stroke="#2d1263" stroke-width="3" stroke-linejoin="round"/><path d="M27 44l5 14 5-14z" fill="#ff7a3a"/></svg>'
+};
+const CELLS=35,BASE_E=20,FREE_MS=4*3600e3,CHEST=150,LEVEL_GEMS=Math.round(CHEST*.2);
+/* recipes unlock as you complete levels: level of snack -> levels completed needed */
+const UNL={5:4,6:9,7:16,8:25,9:36,10:50};
+const UP=[{k:'oven',n:'Better Oven',d:'+8% chance to bake Dough instead of Flour',b:60,g:4},
+ {k:'regen',n:'Fast Stove',d:'Energy refills 10% faster',b:90,g:3.6},
+ {k:'pantry',n:'Bigger Pantry',d:'+5 max energy',b:120,g:3.4},
+ {k:'income',n:'Secret Recipe',d:'+25% coins from every merge',b:100,g:3}];
+const LOOT=[{p:38,t:'coins',r:'Common',n:'Coin pile'},{p:24,t:'energy',r:'Common',n:'+15 energy'},{p:20,t:'item',d:2,r:'Common',n:'Snack'},
+ {p:10,t:'item',d:1,r:'Rare',n:'Rare snack'},{p:6,t:'boost',r:'Rare',n:'2× coins for 15 min'},{p:1.5,t:'upgrade',r:'Epic',n:'Free upgrade level'},{p:.5,t:'item',d:0,r:'Legendary',n:'Legendary snack'}];
+const RCOL={Common:'#8a6a55',Rare:'#2b7bd6',Epic:'#8a3fe4',Legendary:'#d48a00'};
+const PREMIUM_PRICE='€4.99';
+const COINPACKS_GEM=[{g:20,m:15},{g:100,m:90,tag:'+20% extra'},{g:400,m:420,tag:'+40% extra'}];
+const COINPACKS_EUR=[{id:'coins_small',m:100,p:'€0.99'},{id:'coins_medium',m:600,p:'€4.99',tag:'+20% extra'},{id:'coins_large',m:1400,p:'€9.99',tag:'+40% extra'}];
+const GEMPACKS=[{g:100,p:'€0.99'},{g:550,p:'€4.99',tag:'Popular · +10% extra'},{g:1200,p:'€9.99',tag:'+20% extra'},{g:2600,p:'€19.99',tag:'Best value · +30% extra'}];
+const $=s=>document.getElementById(s);
+const now=()=>Date.now();
+const DEF=()=>({coins:20,gems:0,energy:BASE_E,eT:now(),board:Array(CELLS).fill(0),xp:0,lvl:1,up:{oven:0,regen:0,pantry:0,income:0},seen:now(),freeAt:0,boostUntil:0,best:1,noAds:false,premiumUntil:0,autoMerge:true,starter:false,login:{last:'',idx:-1,claimed:''},combo:0,lastMerge:0,opt:{sfx:true,music:true,vib:true},stats:{bakes:0,merges:0,chests:0,ads:0,earned:0,goldens:0,stagesDone:0,streak:0,lastDay:''},stage:{n:1,base:{},told:false},daily:null,ach:{}});
+
+/* Monetization adapter: real AdMob + store purchases inside the app, simulated in a browser */
+const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
+const CFG=window.SF_CONFIG||{ads:{android:{},ios:{}}};
+const Monet={
+ ads:null,store:null,ids:{},onGrant:null,
+ async init(){if(!NATIVE)return;const P=window.Capacitor.getPlatform();
+  try{const A=window.Capacitor.Plugins.AdMob;await A.initialize({});
+   if(P==='ios'){try{await A.requestTrackingAuthorization()}catch(e){}}
+   try{const c=await A.requestConsentInfo();if(c.isConsentFormAvailable&&c.status==='REQUIRED')await A.showConsentForm()}catch(e){}
+   this.ads=A;this.ids=CFG.ads[P]||{};this.prep()}catch(e){console.log('ads init failed',e)}
+  try{const C=window.CdvPurchase,plat=P==='ios'?C.Platform.APPLE_APPSTORE:C.Platform.GOOGLE_PLAY;
+   C.store.register([...GEMPACKS.map(g=>({id:'gems_'+g.g,type:C.ProductType.CONSUMABLE,platform:plat})),{id:'premium_monthly',type:C.ProductType.PAID_SUBSCRIPTION,platform:plat},...COINPACKS_EUR.map(c=>({id:c.id,type:C.ProductType.CONSUMABLE,platform:plat})),{id:'starter_pack',type:C.ProductType.NON_CONSUMABLE,platform:plat}]);
+   C.store.when().approved(t=>{t.products.forEach(p=>this.onGrant&&this.onGrant(p.id));t.finish()}).productUpdated(p=>{if(p&&p.id==='premium_monthly'&&p.owned){S.premiumUntil=Math.max(S.premiumUntil,now()+3*864e5)}if(ov.classList.contains('on')&&box.querySelector('.tabs'))openShop()});
+   await C.store.initialize([plat]);this.store=C.store}catch(e){console.log('store init failed',e)}},
+ prep(){if(!this.ads)return;if(this.ids.rewarded)this.ads.prepareRewardVideoAd({adId:this.ids.rewarded}).catch(()=>{});if(this.ids.interstitial)this.ads.prepareInterstitial({adId:this.ids.interstitial}).catch(()=>{})},
+ async rewarded(){if(!this.ads)return false;let got=false,h;try{h=await this.ads.addListener('onRewardedVideoAdReward',()=>{got=true});const r=await this.ads.showRewardVideoAd();return got||!!(r&&r.amount!==undefined)}catch(e){return false}finally{if(h)h.remove();this.prep()}},
+ async interstitial(){if(!this.ads)return;try{await this.ads.showInterstitial()}catch(e){}finally{this.prep()}},
+ price(id,fb){const p=this.store&&this.store.get(id);return p&&p.pricing&&p.pricing.price||fb},
+ buy(id){const p=this.store&&this.store.get(id),o=p&&p.getOffer();if(o)o.order();else toast('Store not available right now')},
+ restore(){if(this.store){this.store.restorePurchases();toast('Restoring purchases…')}}
+};
+let lastInter=now();
+let S;
+try{const r=JSON.parse(localStorage.getItem('snackfactory_v2'));S=r&&r.board&&r.board.length===CELLS?Object.assign(DEF(),r):DEF();S.stats=Object.assign(DEF().stats,S.stats);S.opt=Object.assign(DEF().opt,S.opt);S.up=Object.assign(DEF().up,S.up);S.login=Object.assign(DEF().login,S.login||{})}catch(e){S=DEF()}
+const save=()=>{S.seen=now();try{localStorage.setItem('snackfactory_v2',JSON.stringify(S))}catch(e){}if(typeof Cloud!=='undefined')Cloud.save(false)};
+const regenMs=()=>120000*0.9**S.up.regen;
+const premium=()=>S.premiumUntil>now();
+const maxE=()=>BASE_E+5*S.up.pantry+(premium()?10:0);
+const autoRate=()=>cv(Math.max(2,S.best-1))/120*(1+.25*S.up.income);
+const capFor=done=>{let c=4;for(const l in UNL)if(done>=UNL[l])c=Math.max(c,+l);return c};
+const cap=()=>capFor(S.stage.n-1);
+const mult=()=>(1+.25*S.up.income)*(S.boostUntil>now()?2:1);
+const val=l=>0.2*3**(l-1);
+const addCoins=v=>{S.coins+=v;S.stats.earned+=v};
+const cv=l=>l<2?1:Math.round(5*3**(l-2));
+const unit=()=>cv(Math.max(3,S.best));
+const rate=()=>S.board.reduce((a,l)=>a+(l?val(l):0),0)*mult();
+const fmt=n=>{if(n<10)return(Math.floor(n*10)/10).toString();if(n<1000)return Math.floor(n).toString();const u=['K','M','B','T','Qa'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return(n<100?n.toFixed(1):Math.floor(n))+u[i]};
+const tm=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
+const need=()=>Math.round(15*S.lvl**1.4);
+const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const tickEnergy=()=>{if(S.energy>=maxE()){S.eT=now();return}const g=Math.floor((now()-S.eT)/regenMs());if(g>0){S.energy=Math.min(maxE(),S.energy+g);S.eT+=g*regenMs();if(S.energy>=maxE())S.eT=now()}};
+
+let tt;const toast=m=>{const t=$('toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),1800)};
+const floatAt=(el,txt)=>{const r=el.getBoundingClientRect(),f=document.createElement('div');f.className='float';f.textContent=txt;f.style.left=r.left+r.width/2-20+'px';f.style.top=r.top+'px';document.body.appendChild(f);
+ if(reduced){setTimeout(()=>f.remove(),700);return}f.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-40px)',opacity:0}],{duration:800}).onfinish=()=>f.remove()};
+const pop=el=>{if(!reduced&&el)el.animate([{transform:'scale(.4)'},{transform:'scale(1.18)'},{transform:'scale(1)'}],{duration:280,easing:'ease-out'})};
+
+const board=$('board');
+board.innerHTML=Array.from({length:CELLS},(_,i)=>`<div class="cell" data-i="${i}"></div>`).join('');
+const cells=[...board.children];
+const prev=Array(CELLS).fill(-1);
+const renderBoard=()=>{S.board.forEach((l,i)=>{if(prev[i]===l)return;prev[i]=l;cells[i].innerHTML=l?`<div class="it">${spr(l)}<b>${l}</b></div>`:''})};
+const renderColl=()=>{const c=cap();$('coll').innerHTML=NAMES.map((n,i)=>`<div title="${i+1>c?n+': unlocks after level '+UNL[i+1]:n}" class="${i+1>S.best?'lock':''}${i+1>c?' locked':''}">${spr(i+1)}${i+1>c?'<em>'+(UNL[i+1]+1)+'</em>':''}</div>`).join('')};
+
+$('aShop').innerHTML=I.shop+'Shop';
+$('bAch').innerHTML=I.trophy+'Achievements';$('bOpt').innerHTML=I.gear+'Options';$('bVip').innerHTML=I.crown+'Premium';$('bBack').innerHTML=I.back;$('bMap').innerHTML=I.map;
+$('hero').innerHTML=`<div class="big">${spr(10)}</div>`+[[5,0,20,0],[6,215,10,.6],[4,8,118,1.2],[8,214,116,.3],[7,120,150,.9]].map(([l,x,y,d])=>`<div class="s" style="left:${x}px;top:${y}px;animation-delay:${d}s">${spr(l)}</div>`).join('');
+$('aGoals').innerHTML=I.trophy+'Goals<span class="badge red" id="gb" hidden></span>';
+$('aChest').innerHTML=I.chest+'Chest<span class="badge" id="cb" hidden>FREE</span>';
+$('aBoost').innerHTML=I.rocket+'Boost<span class="badge on" id="bb" hidden></span>';
+const hud=()=>{
+ $('pc').innerHTML=premium()?`${I.coin}<div><b>${fmt(S.coins)}</b><small>Auto +${fmt(autoRate()*60)}/min</small></div>`:`${I.coin}<b>${fmt(S.coins)}</b>`;
+ $('pg').innerHTML=`${I.gem}<b>${fmt(S.gems)}</b>`;
+ $('pe').innerHTML=`${I.bolt}<div><b>${S.energy}/${maxE()}</b><small>${S.energy>=maxE()?'Full':'+1 in '+tm(regenMs()-(now()-S.eT))}</small></div>`;
+ $('lv').textContent='Chef rank '+S.lvl;$('xp').style.width=Math.min(100,S.xp/need()*100)+'%';
+ $('aBake').querySelector('span').innerHTML='uses 1 '+I.bolt;
+ $('cb').hidden=now()<S.freeAt;
+ const gc=claimable(),gb=$('gb');gb.hidden=!gc;gb.textContent=gc;renderStage();
+ const b=$('bb');b.hidden=S.boostUntil<=now();if(!b.hidden)b.textContent='2× '+tm(S.boostUntil-now());
+};
+
+const empties=()=>S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
+const place=l=>{const e=empties();if(!e.length)return -1;const i=e[Math.floor(Math.random()*e.length)];S.board[i]=l;return i};
+const gainXP=n=>{S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;const rc=unit()*2;addCoins(rc);S.energy+=10;toast(`Chef rank ${S.lvl}! +${fmt(rc)} coins, +10 energy`)}};
+
+/* ---------- Levels, daily goals and achievements ---------- */
+const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const STAGES=[
+ [{t:'bakes',n:5}],
+ [{t:'merges',n:3}],
+ [{t:'have',l:3,n:1}],
+ [{t:'have',l:3,n:2},{t:'merges',n:8}],
+ [{t:'have',l:4,n:1},{t:'chests',n:1}],
+ [{t:'coins',n:300}],
+ [{t:'have',l:4,n:2},{t:'coins',n:800}],
+ [{t:'have',l:5,n:1},{t:'bakes',n:40}],
+ [{t:'merges',n:40},{t:'have',l:4,n:2}],
+ [{t:'have',l:5,n:2},{t:'coins',n:2500}]
+];
+const stageDef=n=>{if(n<=STAGES.length)return STAGES[n-1];
+ const r=rng(n*7919),k=n-STAGES.length,c=capFor(n-1),l=Math.max(3,c-(r()<.55?1:0)),q=[{t:'have',l,n:1+(r()<Math.min(.6,k/40)?1:0)+(k>40&&r()<.3?1:0)}];
+ const pick=['merges','coins','coins','bakes','chests'][Math.floor(r()*5)];
+ q.push(pick==='merges'?{t:'merges',n:30+k*5}:pick==='bakes'?{t:'bakes',n:40+k*5}:pick==='chests'?{t:'chests',n:1+Math.floor(k/10)}:{t:'coins',n:cv(l)*(4+Math.floor(k/5))});
+ if(n%5===0)q.push({t:'have',l:Math.max(2,l-2),n:2+Math.floor(k/20)});
+ return q};
+const reqIcon=q=>q.t==='have'?spr(q.l):q.t==='bakes'?spr(1):q.t==='merges'?I.merge:q.t==='chests'?I.chest:I.coin;
+const reqText=q=>({have:`Deliver ${q.n}× ${NAMES[q.l-1]||''}`,bakes:`Bake ${q.n} ingredients`,merges:`Merge ${q.n} times`,chests:`Open ${q.n} chest${q.n>1?'s':''}`,coins:`Earn ${fmt(q.n)} coins`,rate:`Reach ${fmt(q.n)} coins/s`})[q.t];
+const reqProg=(q,base)=>q.t==='have'?S.board.filter(x=>x===q.l).length:q.t==='rate'?rate():q.t==='coins'?S.stats.earned-(base.earned||0):(S.stats[q.t]||0)-(base[q.t]||0);
+const stageDone=()=>stageDef(S.stage.n).every(q=>reqProg(q,S.stage.base)>=q.n);
+const stageReward=n=>{const top=Math.max(3,...stageDef(n).filter(q=>q.t==='have').map(q=>q.l));return{c:cv(top)*(n%5===0?6:3),g:LEVEL_GEMS*(n%5===0?2:1),e:5}};
+let builtStage=0;
+const renderStage=()=>{const n=S.stage.n,qs=stageDef(n),el=$('stage');
+ if(builtStage!==n){builtStage=n;el.innerHTML=`<div class="sn">Level ${n}<small>Goal</small></div><div class="chips">${qs.map((q,i)=>`<span class="chip" id="sc${i}" title="${reqText(q)}">${reqIcon(q)}<span></span></span>`).join('')}</div><button class="btn" data-act="complete" id="sbtn">Complete</button>`}
+ qs.forEach((q,i)=>{const p=reqProg(q,S.stage.base),c=$('sc'+i);if(!c)return;c.classList.toggle('done',p>=q.n);c.lastChild.textContent=q.t==='rate'?`${fmt(Math.min(p,q.n))}/${fmt(q.n)}/s`:`${fmt(Math.min(p,q.n))}/${fmt(q.n)}`});
+ const d=stageDone();$('sbtn').disabled=!d;el.classList.toggle('ready',d);
+ if(d&&!S.stage.told){S.stage.told=true;toast(`Level ${n} goal reached! Tap Complete`)}};
+const openStageInfo=()=>{const n=S.stage.n,qs=stageDef(n),rw=stageReward(n);
+ open(`<h2>Level ${n}</h2><p>Complete every goal to finish this level.</p>${qs.map(q=>{const p=Math.min(reqProg(q,S.stage.base),q.n);return`<div class="req">${reqIcon(q)}<div class="t"><b>${reqText(q)}</b><div class="pbar"><i style="width:${p/q.n*100}%"></i></div></div><span class="tier">${fmt(p)}/${fmt(q.n)}</span></div>`}).join('')}
+ <p>Reward: ${rw.g} gems, ${fmt(rw.c)} coins and ${rw.e} energy.${qs.some(q=>q.t==='have')?' Delivered snacks are taken from your board.':''}</p>
+ <div class="cta"><button class="btn" data-act="complete" ${stageDone()?'':'disabled'}>Complete level</button><button class="btn ghost2" data-act="close">Close</button></div>`)};
+const completeStage=()=>{if(!stageDone())return;const n=S.stage.n,rw=stageReward(n);
+ stageDef(n).filter(q=>q.t==='have').forEach(q=>{let k=q.n;for(let i=CELLS-1;i>=0&&k>0;i--)if(S.board[i]===q.l){S.board[i]=0;k--}});
+ const capBefore=cap();addCoins(rw.c);S.gems+=rw.g;S.energy+=rw.e;S.stats.stagesDone++;Snd.play('win');vib(60);S.stage={n:n+1,base:{...S.stats},told:false};const newCap=cap();renderColl();
+ renderBoard();renderStage();hud();save();
+ open(`<h2>Level ${n} complete!</h2><div class="big">${I.trophy}</div><p style="text-align:center;font-size:20px;color:var(--ink)"><b>+${rw.g} ${I.gem.replace('<svg','<svg style="width:20px;height:20px;vertical-align:-4px"')} · +${fmt(rw.c)} coins · +${rw.e} energy</b></p>${newCap>capBefore?`<div class="unlock">${spr(newCap)}<div><b>New recipe unlocked!</b><br>You can now merge into ${NAMES[newCap-1]}.</div></div>`:''}<p style="text-align:center">Next up, Level ${n+1}: ${stageDef(n+1).map(reqText).join(', ')}.</p><div class="cta"><button class="btn" data-act="close">Let's go</button></div>`)};
+
+const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
+const DPOOL=[{t:'bakes',n:30},{t:'merges',n:25},{t:'chests',n:2},{t:'ads',n:1},{t:'stagesDone',n:2},{t:'earned'}];
+const dText=g=>({bakes:`Bake ${g.n} ingredients`,merges:`Merge ${g.n} times`,chests:`Open ${g.n} chests`,ads:'Watch a reward video',stagesDone:`Complete ${g.n} levels`,earned:`Earn ${fmt(g.n)} coins`})[g.t];
+const ensureDaily=()=>{const k=dayKey();if(S.daily&&S.daily.day===k)return;
+ const y=dayKey(new Date(now()-864e5));S.stats.streak=S.stats.lastDay===y?S.stats.streak+1:1;S.stats.lastDay=k;
+ const r=rng(+k.replace(/-/g,'')),pool=[...DPOOL],g=[];while(g.length<3)g.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
+ S.daily={day:k,base:{...S.stats},bonus:false,goals:g.map(x=>({t:x.t,n:x.t==='earned'?Math.max(200,unit()*10):x.n,c:false}))}};
+const dProg=g=>(S.stats[g.t]||0)-(S.daily.base[g.t]||0);
+const ACH=[
+ {k:'merges',n:'Master Merger',d:'Merge snacks',tiers:[10,100,1000,5000,25000]},
+ {k:'bakes',n:'Busy Baker',d:'Bake ingredients',tiers:[25,250,2500,10000,50000]},
+ {k:'stagesDone',n:'Level Climber',d:'Complete levels',tiers:[5,10,25,50,100]},
+ {k:'best',n:'Recipe Collector',d:'Unlock recipes',tiers:[3,5,7,9,10]},
+ {k:'goldens',n:'Golden Chef',d:'Bake the Golden Feast',tiers:[1,5,25,100]},
+ {k:'earned',n:'Snack Tycoon',d:'Earn coins in total',tiers:[1e3,1e5,1e7,1e9,1e11]},
+ {k:'chests',n:'Treasure Hunter',d:'Open chests',tiers:[3,25,100,500]},
+ {k:'upgrades',n:'Factory Builder',d:'Buy upgrades',tiers:[3,10,20,32]},
+ {k:'streak',n:'Regular',d:'Play days in a row',tiers:[3,7,14,30]}
+];
+const achVal=a=>a.k==='best'?S.best:a.k==='upgrades'?S.up.oven+S.up.regen+S.up.pantry+S.up.income:S.stats[a.k]||0;
+const achCan=a=>{const t=S.ach[a.k]||0;return t<a.tiers.length&&achVal(a)>=a.tiers[t]};
+const claimable=()=>{ensureDaily();const d=S.daily.goals.filter(g=>!g.c&&dProg(g)>=g.n).length+(!S.daily.bonus&&S.daily.goals.every(g=>g.c)?1:0);return d+ACH.filter(achCan).length};
+let goalsTab='daily';
+const openGoals=t=>{goalsTab=t||goalsTab;ensureDaily();let body='';
+ if(goalsTab==='daily'){body=S.daily.goals.map((g,i)=>{const p=Math.min(dProg(g),g.n),ok=p>=g.n;return`<div class="req">${reqIcon({t:g.t==='ads'?'coins':g.t==='stagesDone'?'merges':g.t,l:1})}<div class="t"><b>${dText(g)}</b><div class="pbar"><i style="width:${p/g.n*100}%"></i></div></div><button class="btn" data-act="dclaim" data-i="${i}" ${ok&&!g.c?'':'disabled'}>${g.c?'Done':I.coin+fmt(unit()*2)}</button></div>`}).join('')
+  +`<div class="req">${I.chest}<div class="t"><b>Finish all 3 goals</b><small class="tier">Bonus: ${fmt(unit()*6)} coins + free chest</small></div><button class="btn" data-act="dbonus" ${S.daily.goals.every(g=>g.c)&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Done':'Claim'}</button></div>`
+  +`<p>New goals every day. Current streak: ${S.stats.streak} day${S.stats.streak===1?'':'s'}.</p>`}
+ else body=ACH.map(a=>{const t=S.ach[a.k]||0,max=t>=a.tiers.length,goal=a.tiers[Math.min(t,a.tiers.length-1)],v=Math.min(achVal(a),goal);
+  return`<div class="req">${I.trophy}<div class="t"><b>${a.n}</b> <span class="tier">${'★'.repeat(t)}${'☆'.repeat(a.tiers.length-t)}</span><br><small class="tier">${a.d}: ${fmt(v)}/${fmt(goal)}</small><div class="pbar"><i style="width:${max?100:v/goal*100}%"></i></div></div><button class="btn" data-act="aclaim" data-k="${a.k}" ${achCan(a)?'':'disabled'}>${max?'Max':I.coin+fmt(unit()*3*(t+1))}</button></div>`}).join('');
+ open(`<h2>Goals</h2><div class="tabs">${[['daily','Daily'],['ach','Achievements']].map(([k,l])=>`<button data-act="gtab" data-t="${k}" class="${k===goalsTab?'on':''}">${l}</button>`).join('')}</div>${body}<div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
+
+/* ---------- Sound, music and vibration ---------- */
+const Snd={ctx:null,mi:null,step:0,
+ init(){if(!this.ctx){try{this.ctx=new(window.AudioContext||window.webkitAudioContext)()}catch(e){return}}if(this.ctx.state==='suspended')this.ctx.resume().catch(()=>{});this.music()},
+ tone(f,d,type,v,when,to){const c=this.ctx;if(!c)return;const t=c.currentTime+(when||0),o=c.createOscillator(),g=c.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);
+  g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(v||.12,t+.012);g.gain.exponentialRampToValueAtTime(0.0001,t+d);o.connect(g).connect(c.destination);o.start(t);o.stop(t+d+.05)},
+ play(n,l){if(!S.opt.sfx||!this.ctx||this.ctx.state!=='running')return;const T=(f,d,ty,v,w,to)=>this.tone(f,d,ty,v,w,to);
+  if(n==='tap')T(760,.04,'sine',.05);
+  if(n==='pop')T(540,.1,'sine',.16,0,260);
+  if(n==='merge'){const b=330*2**(((l||2)-2)*2/12);[0,4,7].forEach((s,i)=>T(b*2**(s/12),.16,'triangle',.13,i*.06))}
+  if(n==='coin'){T(988,.06,'square',.05);T(1319,.12,'square',.05,.06)}
+  if(n==='err')T(170,.18,'sawtooth',.05,0,120);
+  if(n==='chest'){T(220,.3,'sine',.12,0,880);[0,4,7,12].forEach((s,i)=>T(659*2**(s/12),.14,'triangle',.1,.3+i*.07))}
+  if(n==='win'){[0,4,7,12].forEach((s,i)=>T(523*2**(s/12),.18,'triangle',.14,i*.11));[0,4,7].forEach(s=>T(523*2**((s+12)/12),.6,'sine',.07,.5))}},
+ music(){if(this.mi||!this.ctx)return;const roots=[0,-3,-7,-5],pat=[0,4,7,12,7,4,7,11];
+  this.mi=setInterval(()=>{if(!S.opt.music||this.ctx.state!=='running'||document.hidden)return;const s=this.step++,r=roots[Math.floor(s/8)%4];
+   const m=pat[s%8]+r+(r<-4?12:0);if(s%8!==7||Math.random()<.5)this.tone(523*2**(m/12),.22,'triangle',.028);
+   if(s%4===0)this.tone(131*2**(r/12),.5,'sine',.06);if(s%2===1)this.tone(2600,.02,'square',.006)},260)}
+};
+const vib=ms=>{if(S.opt.vib)try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
+addEventListener('pointerdown',()=>Snd.init(),{passive:true});
+document.addEventListener('visibilitychange',()=>{if(Snd.ctx){if(document.hidden)Snd.ctx.suspend().catch(()=>{});else Snd.ctx.resume().catch(()=>{})}});
+
+/* ---------- Screens: start, map, game ---------- */
+let screen='sStart';
+const ZONES=['Flour Mill','Bread Bakery','Sandwich Shop','Burger Bar','Pizzeria','Donut Den','Cupcake Café','Cake Palace','Golden Kitchen'];
+const ZCOL=['#ffe7c2','#ffcf8f','#cdeeb7','#ffc2b3','#ffe48a','#ffc9e3','#c9e4ff','#e7d1ff','#fff09a'];
+const show=s=>{screen=s;['sStart','sMap','sGame'].forEach(id=>{$(id).hidden=id!==s});
+ if(s==='sStart'){renderAcct()}if(s==='sStart')$('startLvl').textContent=S.stats.stagesDone?`Level ${S.stage.n} · Chef rank ${S.lvl}`:'Ready to bake?';
+ if(s==='sMap')renderMap();if(s==='sGame'){builtStage=0;renderColl();hud();setTimeout(showHand,350)}else hideHand();scrollTo(0,0);if(s!=='sStart'&&checkLogin())openLogin()};
+const renderMap=()=>{const cur=S.stage.n,N=Math.max(20,Math.ceil((cur+8)/10)*10),RH=96,c=$('mapc'),W=c.clientWidth||360,H=N*RH+30;
+ const pos=i=>({x:W*(.5+.3*Math.sin(i*.85)),y:(N-i)*RH+70});
+ let bands='';const Z=N/10;for(let z=0;z<Z;z++){const top=z===Z-1?0:pos(z*10+10).y-RH/2,bot=z===0?H:pos(z*10+1).y+RH/2,zi=z%ZONES.length;bands+=`<div class="band" style="top:${top}px;height:${bot-top}px;--zc:${ZCOL[zi]}"><span class="zone" style="${pos(z*10+1).x>W/2?'left':'right'}:10px">${spr(Math.min(10,zi+1))}${ZONES[zi]}${z>=ZONES.length?' '+(Math.floor(z/ZONES.length)+1):''}</span></div>`}
+ let d='';for(let i=1;i<N;i++){const a=pos(i),b=pos(i+1),my=(a.y+b.y)/2;d+=(i===1?`M${a.x} ${a.y}`:'')+` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`}
+ let nodes='';for(let i=1;i<=N;i++){const p=pos(i),st=i<cur?'done':i===cur?'cur':'lock';nodes+=`<button class="node ${st}" style="left:${p.x}px;top:${p.y}px" data-act="node" data-n="${i}" aria-label="Level ${i}">${st==='done'?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':i}${i%5===0?'<i class="star">★</i>':''}</button>`}
+ c.style.height=H+'px';c.innerHTML=bands+`<svg class="road" width="${W}" height="${H}"><path d="${d}" class="r1"/><path d="${d}" class="r2"/></svg>`+nodes;
+ $('mPlay').textContent=`Play Level ${cur}`;$('mCoins').innerHTML=`${I.coin}${fmt(S.coins)} ${I.gem}${fmt(S.gems)}`;
+ const sc=$('mScroll');sc.scrollTop=pos(cur).y-sc.clientHeight*.6};
+addEventListener('resize',()=>{if(screen==='sMap')renderMap()});
+
+const acctRow=()=>signedIn()?`<div class="row">${I.cloud.replace('<svg','<svg style="width:34px;height:34px;flex:none"')}<div class="t"><b>${svcName(A.mode)}</b><small>Signed in as ${A.name.replace(/[<>&"]/g,'')}. Last cloud save: ${A.lastCloud?new Date(A.lastCloud).toLocaleTimeString():'not yet'}</small></div><button class="btn" data-act="cloudNow">Save now</button></div>`
+ :`<div class="row">${I.phone.replace('<svg','<svg style="width:34px;height:34px;flex:none"')}<div class="t"><b>Guest</b><small>Progress is only on this device. Sign in to keep it on a new phone.</small></div><button class="btn" data-act="acct">Sign in</button></div>`;
+const openOptions=()=>{const tog=(k,l,d)=>`<div class="row"><div class="t"><b>${l}</b><small>${d}</small></div><button class="tog" data-act="opt" data-k="${k}" aria-pressed="${S.opt[k]}" aria-label="${l}"><i></i></button></div>`;
+ open(`<h2>Options</h2>${acctRow()}${tog('sfx','Sound effects','Pops, merges and rewards')}${tog('music','Music','Background tune')}${tog('vib','Vibration','Buzz when you merge')}
+${premium()?tog2():''}
+ <div class="row"><div class="t"><b>Restore purchases</b><small>Get back gems packs and Remove ads</small></div><button class="btn" data-act="restore">Restore</button></div>
+ <div class="row"><div class="t"><b>Reset progress</b><small>Start again from Level 1. Bought gems are lost too, and your cloud save is overwritten.</small></div><button class="btn ghost2" data-act="reset">${resetArm?'Tap again to erase':'Reset'}</button></div>
+ <p>Snack Factory v1.1</p><div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
+
+
+/* ---------- Daily login calendar ---------- */
+const LOGIN=[{t:'coins',m:3},{t:'energy',n:10},{t:'coins',m:5},{t:'energy',n:20},{t:'coins',m:8},{t:'energy',n:30},{t:'gems',n:30}];
+const checkLogin=()=>{const k=dayKey();if(S.login.claimed===k)return false;if(S.login.last!==k){const y=dayKey(new Date(now()-864e5));S.login.idx=S.login.last===y?(S.login.idx+1)%7:0;S.login.last=k}return true};
+const lAmt=r=>r.t==='coins'?unit()*r.m:r.n;
+const openLogin=()=>{const i=S.login.idx;open(`<h2>Daily reward</h2><p>Come back every day: day 7 gives gems! Miss a day and you start again at day 1.</p><div class="cal">${LOGIN.map((r,j)=>`<div class="day ${j<i?'got':j===i?'today':''}"><small>Day ${j+1}</small>${r.t==='coins'?I.coin:r.t==='energy'?I.bolt:I.gem}<b>${fmt(lAmt(r))}</b></div>`).join('')}</div><div class="cta"><button class="btn" data-act="login">Claim day ${i+1}</button></div>`)};
+/* ---------- Tutorial hand ---------- */
+let handEl=null;
+const hideHand=()=>{if(handEl){handEl.remove();handEl=null}};
+const showHand=()=>{hideHand();if(S.stats.merges>0||screen!=='sGame'||reduced)return;const seen={};let pr=null;S.board.forEach((l,i)=>{if(!l||pr)return;if(seen[l]!==undefined)pr=[seen[l],i];else seen[l]=i});if(!pr)return;
+ const a=cells[pr[0]].getBoundingClientRect(),b=cells[pr[1]].getBoundingClientRect(),A=`translate(${a.left+a.width/2}px,${a.top+a.height/2}px)`,B=`translate(${b.left+b.width/2}px,${b.top+b.height/2}px)`;
+ handEl=document.createElement('div');handEl.className='hand';document.body.appendChild(handEl);
+ handEl.animate([{transform:A+' scale(1.2)',opacity:0},{transform:A+' scale(.9)',opacity:1,offset:.15},{transform:B+' scale(.9)',opacity:1,offset:.75},{transform:B+' scale(1.2)',opacity:0}],{duration:1900,iterations:Infinity});
+ toast('Drag a snack onto a matching one to merge!')};
+
+/* ---------- Accounts: guest (this device) or Google Play Games / Game Center cloud save ---------- */
+const ACCT_KEY='snackfactory_acct';
+const A={mode:'',name:'',id:'',agreed:0,lastCloud:0};
+try{Object.assign(A,JSON.parse(localStorage.getItem(ACCT_KEY))||{})}catch(e){}
+const saveA=()=>{try{localStorage.setItem(ACCT_KEY,JSON.stringify(A))}catch(e){}};
+const PLAT=NATIVE?window.Capacitor.getPlatform():'web';
+const PG=()=>NATIVE&&CFG.games&&CFG.games[PLAT]&&window.Capacitor.Plugins.PlayGames;
+const signedIn=()=>A.mode==='google'||A.mode==='apple';
+const svcName=m=>m==='apple'?'Game Center':'Google Play Games';
+let pendingCloud=null;
+const Cloud={busy:false,
+ async init(){if(!PG())return;try{await PG().initialize();if(signedIn()){const r=await PG().signIn({silent:true});if(r.signedIn&&r.player){A.id=r.player.playerId;A.name=r.player.displayName;saveA()}}}catch(e){console.log('games init failed',e)}},
+ async signIn(kind){
+  if(!NATIVE){A.mode=kind;A.name='Demo Player';A.id='demo';saveA();await this.afterSignIn();return true}
+  try{const r=await PG().signIn({silent:false});
+   if(!r.signedIn){toast(r.reason==='cancelled'?'Sign-in cancelled':`${svcName(kind)} isn't available on this device`);return false}
+   A.mode=PLAT==='ios'?'apple':'google';A.id=r.player.playerId;A.name=r.player.displayName;saveA();await this.afterSignIn();return true}
+  catch(e){toast('Sign-in failed. Check your connection and try again');return false}},
+ async load(){if(!NATIVE){try{const d=localStorage.getItem('snackfactory_cloud_demo');return d?{data:d,modifiedAt:+localStorage.getItem('snackfactory_cloud_demo_t')}:null}catch(e){return null}}
+  return(await PG().loadSnapshot({name:'main'})).snapshot},
+ async save(force){if(!signedIn()||this.busy)return;if(!force&&now()-A.lastCloud<60e3)return;this.busy=true;const data=JSON.stringify(S);
+  try{if(!NATIVE){localStorage.setItem('snackfactory_cloud_demo',data);localStorage.setItem('snackfactory_cloud_demo_t',String(now()))}
+   else await PG().saveSnapshot({name:'main',data,description:`Level ${S.stage.n} · Chef rank ${S.lvl}`,expectedPlayerId:A.id});A.lastCloud=now();saveA()}catch(e){console.log('cloud save failed',e)}
+  this.busy=false},
+ async afterSignIn(){let snap=null;try{snap=await this.load()}catch(e){}
+  let c=null;if(snap&&snap.data){try{c=JSON.parse(snap.data)}catch(e){}}
+  if(c&&c.stage&&c.board&&(c.stage.n!==S.stage.n||c.lvl!==S.lvl||Math.round(c.coins)!==Math.round(S.coins))){pendingCloud=c;
+   open(`<h2>Cloud save found</h2><p>Your ${svcName(A.mode)} account already has progress. Which one do you want to keep?</p>
+   <div class="req">${I.cloud}<div class="t"><b>Cloud save</b><small class="tier">Level ${c.stage.n} · Chef rank ${c.lvl} · saved ${new Date(snap.modifiedAt||c.seen||now()).toLocaleString()}</small></div><button class="btn" data-act="cloudLoad">Load</button></div>
+   <div class="req">${I.phone}<div class="t"><b>This device</b><small class="tier">Level ${S.stage.n} · Chef rank ${S.lvl}</small></div><button class="btn" data-act="cloudKeep">Keep</button></div>
+   <p>The one you don't pick is replaced.</p>`);return}
+  toast(`Signed in as ${A.name}. Cloud save is on`);renderAcct();this.save(true)}
+};
+const loadState=r=>{const s=Object.assign(DEF(),r);s.stats=Object.assign(DEF().stats,s.stats);s.opt=Object.assign(DEF().opt,s.opt);s.up=Object.assign(DEF().up,s.up);s.login=Object.assign(DEF().login,s.login||{});return s};
+const applyCloud=()=>{if(!pendingCloud)return;S=loadState(pendingCloud);pendingCloud=null;prev.fill(-1);builtStage=0;renderBoard();renderColl();hud();save();show(screen);toast('Cloud save loaded');renderAcct()};
+const renderAcct=()=>{const el=$('acctLine');if(!el)return;
+ el.innerHTML=signedIn()?`${I.cloud}<span>Signed in as <b>${A.name.replace(/[<>&"]/g,'')}</b> · cloud save on</span>`:A.mode==='guest'?`${I.phone}<span>Guest · saved on this device only</span><button class="link" data-act="acct">Sign in</button>`:''};
+const loginBtns=()=>NATIVE&&!PG()?'':`${PLAT!=='ios'?`<button class="login g" data-act="signin" data-k="google">${I.play}<span>Sign in with Google Play Games</span></button>`:''}${PLAT!=='android'?`<button class="login a" data-act="signin" data-k="apple">${I.gc}<span>Sign in with Game Center</span></button>`:''}`;
+const openAcct=(next)=>{acctNext=next||'';open(`<h2>Save your progress</h2><p>Sign in with the account you already use for games. Your progress is stored in your own ${PLAT==='ios'?'Apple (iCloud)':PLAT==='android'?'Google':'Google or Apple'} account, so you keep it on a new phone. No new account needed and we don't store your login details.</p>
+ <div class="logins">${loginBtns()}<button class="login guest" data-act="guest">${I.phone}<span>Play as guest</span></button></div>`)};
+let acctNext='',guestOk=false;
+const openGuestWarn=()=>{guestOk=false;open(`<h2>Playing as guest</h2><div class="warn"><b>Your progress is saved on this device only.</b><br>You will lose all progress, including gems and coins you bought, if you:<ul><li>delete the game</li><li>reset or reinstall your phone</li><li>switch to a new phone</li></ul>Sign in at any time in Options to back it up. A Premium subscription can always be restored from the store.</div>
+ <label class="agree"><input type="checkbox" id="guestChk" data-act="guestChk"> I understand and agree that my progress can be lost</label>
+ <div class="cta"><button class="btn" data-act="guestGo" id="guestGo" disabled>Play as guest</button><button class="btn ghost2" data-act="acct">Back</button></div>`)};
+
+const bake=()=>{tickEnergy();if(S.energy<1){Snd.play('err');openShop('boosts');toast('Out of energy!');return}
+ const l=Math.random()<S.up.oven*.08?2:1,i=place(l);if(i<0){Snd.play('err');toast('Board full: merge some snacks!');return}
+ if(S.energy>=maxE())S.eT=now();S.energy--;S.stats.bakes++;Snd.play('pop');renderBoard();if(!S.stats.merges&&!handEl)setTimeout(showHand,300);pop(cells[i].firstChild);hud();save()};
+
+const drop=(a,b)=>{if(a===b)return;const la=S.board[a],lb=S.board[b];
+ if(la===lb&&la<10&&la+1>cap()){Snd.play('err');toast(`${NAMES[la]} unlocks at Level ${UNL[la+1]+1}`);renderBoard();return}
+ if(la===lb&&la<10){const t0=now();S.combo=t0-S.lastMerge<2500?Math.min(S.combo+1,11):1;S.lastMerge=t0;S.board[b]=la+1;S.board[a]=0;S.stats.merges++;if(la+1===10)S.stats.goldens++;Snd.play('merge',la+1);vib(18);gainXP(la);const cm=1+.1*(S.combo-1),bonus=Math.round(cv(la+1)*mult()*cm);addCoins(bonus);renderBoard();pop(cells[b].firstChild);floatAt(cells[b],'+'+fmt(bonus)+(S.combo>1?` · combo ×${cm.toFixed(1)}`:''));if(S.combo===5||S.combo===10)toast(S.combo===10?'MEGA COMBO! ×1.9 coins':'Combo ×1.4! Keep merging fast');
+  if(la+1>S.best){S.best=la+1;const nc=cv(la+1)*5;addCoins(nc);renderColl();toast(`New recipe: ${NAMES[la]}! +${fmt(nc)} coins`)}}
+ else{S.board[b]=la;S.board[a]=lb;renderBoard()}hud();save()};
+
+let drag=null;
+board.addEventListener('pointerdown',e=>{hideHand();const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;if(!S.board[i])return;e.preventDefault();drag={from:i,x:e.clientX,y:e.clientY,moved:false,g:null}});
+addEventListener('pointermove',e=>{if(!drag)return;
+ if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;const l=S.board[drag.from],w=cells[drag.from].clientWidth;
+  drag.g=document.createElement('div');drag.g.className='ghost';drag.g.style.width=drag.g.style.height=w+'px';drag.g.innerHTML=spr(l);document.body.appendChild(drag.g);
+  cells[drag.from].classList.add('lift');S.board.forEach((x,i)=>{if(x===l&&i!==drag.from&&l<cap())cells[i].classList.add('hint')})}
+ if(drag.moved){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;cells.forEach(c=>c.classList.remove('hint','lift'));
+ if(d.moved){d.g.remove();const t=e&&document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest('.cell');if(c)drop(d.from,+c.dataset.i)}
+ else{const l=S.board[d.from];toast(l<10?`Merge two ${NAMES[l-1]} for ${fmt(Math.round(cv(l+1)*mult()))} coins`:`${NAMES[l-1]}: the best snack! Use it for level goals`)}};
+addEventListener('pointerup',endDrag);addEventListener('pointercancel',()=>endDrag(null));
+
+const ov=$('ov'),box=$('box');
+const open=h=>{hideHand();box.innerHTML=h;ov.classList.add('on')};
+const close=()=>{ov.classList.remove('on');if(NATIVE&&!premium()&&S.lvl>=3&&now()-lastInter>180e3){lastInter=now();Monet.interstitial()}};
+ov.addEventListener('click',e=>{if(e.target===ov&&!box.querySelector('.adscreen'))close()});
+
+const upCost=u=>Math.round(u.b*u.g**S.up[u.k]);
+let shopTab='upgrades',resetArm=false;
+const tog2=()=>`<div class="row"><div class="t"><b>Auto-merger</b><small>Merges one pair every few seconds. Keeps snacks your level needs.</small></div><button class="tog" data-act="automerge" aria-pressed="${S.autoMerge}" aria-label="Auto-merger"><i></i></button></div>`;
+const openShop=t=>{shopTab=t||shopTab;const T=shopTab;let body='';
+ if(T==='upgrades')body=UP.map(u=>{const lv=S.up[u.k],mx=lv>=8;return`<div class="row"><div class="t"><b>${u.n} · Lv ${lv}</b><small>${u.d}</small></div><button class="btn" data-act="up" data-k="${u.k}" ${mx||S.coins<upCost(u)?'disabled':''}>${mx?'Max':I.coin+fmt(upCost(u))}</button></div>`}).join('');
+ if(T==='boosts')body=`<div class="row"><div class="t"><b>Refill energy</b><small>Skip the wait: +25 energy now</small></div><button class="btn" data-act="egem" ${S.gems<30?'disabled':''}>${I.gem}30</button></div>
+  <div class="row"><div class="t"><b>Free energy</b><small>Watch a short ad: +10 energy</small></div><button class="btn ad" data-act="ead">Watch ad</button></div>
+  <div class="row"><div class="t"><b>Double coins · 30 min</b><small>Every merge earns 2× coins</small></div><button class="btn" data-act="dgem" ${S.gems<50?'disabled':''}>${I.gem}50</button></div>
+  <div class="row"><div class="t"><b>Double coins · 10 min</b><small>Watch a short ad</small></div><button class="btn ad" data-act="dad">Watch ad</button></div>
+  <div class="row"><div class="t"><b>Skip chest timer</b><small>Free chest ready right now</small></div><button class="btn" data-act="skip" ${S.gems<40||now()>=S.freeAt?'disabled':''}>${I.gem}40</button></div>`;
+ if(T==='coins')body=`<p>Coin packs grow with your progress.</p>`+COINPACKS_GEM.map(c=>`<div class="row">${I.coin.replace('<svg','<svg style="width:34px;height:34px"')}<div class="t"><b>${fmt(unit()*c.m)} coins</b><small>${c.tag||'Quick top-up'}</small></div><button class="btn" data-act="cbuyg" data-g="${c.g}" ${S.gems<c.g?'disabled':''}>${I.gem}${c.g}</button></div>`).join('')+COINPACKS_EUR.map(c=>`<div class="row">${I.coin.replace('<svg','<svg style="width:34px;height:34px"')}<div class="t"><b>${fmt(unit()*c.m)} coins</b><small>${c.tag||'Coin bag'}</small></div><button class="btn" data-act="cbuye" data-id="${c.id}">${Monet.price(c.id,c.p)}</button></div>`).join('')+(NATIVE?'':`<p>Test mode: no real payment.</p>`);
+ if(T==='vip')body=`<div class="vip">${I.crown}<h3>Snack Factory Premium</h3><ul><li><b>Auto-merger</b> merges snacks for you</li><li><b>Auto-chef</b> earns coins, even while you're away (up to 8 hours)</li><li><b>No pop-up ads</b></li><li><b>+10 max energy</b></li><li><b>Free chest every 2 hours</b> instead of 4</li><li><b>+20 gems</b> with every daily reward</li></ul>${premium()?`<p><b>Active</b> · renews ${new Date(S.premiumUntil).toLocaleDateString()}</p>${tog2()}`:`<button class="btn big2" data-act="sub">Go Premium · ${Monet.price('premium_monthly',PREMIUM_PRICE)}/month</button>`}<small>Renews monthly until you cancel. Cancel anytime in ${NATIVE&&window.Capacitor.getPlatform()==='ios'?'App Store':'Google Play'} subscriptions.</small></div>`+(NATIVE?'':`<p>Test mode: no real payment.</p>`);
+ if(T==='gems')body=(S.starter||S.stats.stagesDone<3?'':`<div class="offer"><div class="t"><b>Starter Pack · one time only</b><small>500 gems + 50 energy + Better Oven Lv+1</small></div><button class="btn" data-act="starter">${Monet.price('starter_pack','€1.99')}</button></div>`)+GEMPACKS.map(p=>`<div class="row">${I.gem.replace('<svg','<svg style="width:34px;height:34px"')}<div class="t"><b>${p.g} gems</b><small>${p.tag||'Handful of gems'}</small></div><button class="btn" data-act="buy" data-g="${p.g}">${Monet.price('gems_'+p.g,p.p)}</button></div>`).join('')
+  +`<div class="cta"><button class="btn ghost2" data-act="restore">Restore purchases</button></div>`
+  +(NATIVE?'':`<p>Test mode: no real payment. In the app this opens Google Play or App Store checkout.</p>`);
+ open(`<h2>Shop</h2><div class="tabs">${[['upgrades','Upgrade'],['boosts','Boost'],['coins','Coins'],['gems','Gems'],['vip','Premium']].map(([x,l])=>`<button data-act="tab" data-t="${x}" class="${x===T?'on':''}">${l}</button>`).join('')}</div>${body}
+  <div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
+
+const openChest=()=>{const ready=now()>=S.freeAt;
+ open(`<h2>Snack Chest</h2><p>Open a chest for a random reward.</p><div class="big" id="cs">${I.chest}</div>
+ <div class="cta"><button class="btn" data-act="cfree" ${ready?'':'disabled'}>${ready?'Open free chest':'Free in '+tm(S.freeAt-now())}</button><button class="btn" data-act="cgem" ${S.gems<CHEST?'disabled':''}>Open for ${I.gem}${CHEST}</button></div>
+ <table class="odds"><tbody><tr><td><b>Drop rates</b></td><td></td></tr>${LOOT.map(x=>`<tr><td><span class="rar" style="color:${RCOL[x.r]}">${x.r}</span> ${x.n}${x.t==='item'?` (${NAMES[lootL(x)-1]})`:''}</td><td>${x.p}%</td></tr>`).join('')}</tbody></table>
+ <div class="cta"><button class="btn ghost2" data-act="close">Close</button></div>`)};
+
+const roll=()=>{let r=Math.random()*100;for(const x of LOOT){if((r-=x.p)<0)return x}return LOOT[0]};
+const lootL=x=>Math.max(2,cap()-x.d);
+const grant=x=>{let t,art=I.chest;
+ if(x.t==='coins'){const c=unit()*4;addCoins(c);t=`+${fmt(c)} coins`;art=I.coin}
+ if(x.t==='energy'){S.energy+=15;t='+15 energy';art=I.bolt}
+ if(x.t==='boost'){boost(15*60e3);t='2× coins for 15 minutes';art=I.rocket}
+ if(x.t==='upgrade'){const open_=UP.filter(u=>S.up[u.k]<8);if(open_.length){const u=open_[Math.floor(Math.random()*open_.length)];S.up[u.k]++;t=`${u.n} upgraded to Lv ${S.up[u.k]}!`;art=I.gear}else{const c=unit()*20;addCoins(c);t=`+${fmt(c)} coins`;art=I.coin}}
+ if(x.t==='item'){x={...x,l:lootL(x)};const i=place(x.l);if(i<0){const c=cv(x.l);addCoins(c);t=`${NAMES[x.l-1]} (board full, sold for ${fmt(c)} coins)`}else{t=`A ${NAMES[x.l-1]}!`;if(x.l>S.best){S.best=x.l;renderColl()}renderBoard()}art=spr(x.l).replace('<svg','<svg ')}
+ return{t,art}};
+const openC=free=>{if(free){if(now()<S.freeAt)return;S.freeAt=now()+(premium()?FREE_MS/2:FREE_MS)}else{if(S.gems<CHEST)return;S.gems-=CHEST}S.stats.chests++;
+ const cs=$('cs');if(cs&&!reduced)cs.classList.add('shake');box.querySelectorAll('button').forEach(b=>b.disabled=true);
+ setTimeout(()=>{const x=roll(),g=grant(x);g.r=x.r;if(x.r!=='Common')vib(80);Snd.play('chest');open(`<h2>You got…</h2><p style="text-align:center;font:400 20px 'Lilita One';color:${RCOL[g.r]}">${g.r}</p><div class="big">${g.art}</div><p style="text-align:center;font-size:20px;color:var(--ink)"><b>${g.t}</b></p><div class="cta"><button class="btn" data-act="chest">Open another</button><button class="btn ghost2" data-act="close">Close</button></div>`);hud();save()},reduced?50:800)};
+
+const showAd=(label,cb0)=>{const cb=()=>{S.stats.ads++;cb0()};if(NATIVE){close();Monet.rewarded().then(ok=>{if(ok){cb();hud();save()}else toast('No ad available, try again soon')});return}let n=5;open(`<div class="adscreen"><p>Sponsored</p><div class="n" id="adn">${n}</div><p>Rewarded ad placeholder.<br>In the app, a Google AdMob video plays here.</p><button class="btn ad" id="adc" disabled>Claim: ${label}</button></div>`);
+ const iv=setInterval(()=>{n--;const el=$('adn');if(!el){clearInterval(iv);return}el.textContent=Math.max(0,n);if(n<=0){clearInterval(iv);const b=$('adc');b.disabled=false;b.onclick=()=>{cb();close();hud();save()}}},1000)};
+
+const boost=ms=>{S.boostUntil=Math.max(now(),S.boostUntil)+ms;toast('2× coins active!')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;if(a!=='bake')Snd.play(['dclaim','dbonus','aclaim','up','complete'].includes(a)?'coin':'tap');
+ if(a!=='reset')resetArm=false;
+ switch(a){
+ case'bake':bake();break;
+ case'login':if(S.login.claimed!==dayKey()){const r=LOGIN[S.login.idx],v=lAmt(r);S.login.claimed=dayKey();if(r.t==='coins')addCoins(v);else if(r.t==='energy')S.energy+=v;else S.gems+=v;if(premium()){S.gems+=20;toast('Premium daily bonus: +20 gems')}else toast(`Day ${S.login.idx+1}: +${fmt(v)} ${r.t}`);Snd.play('coin')}close();break;
+ case'toMap':show('sMap');break;
+ case'startPlay':if(!A.mode)openAcct('map');else show('sMap');break;
+ case'acct':openAcct(acctNext);break;
+ case'signin':Cloud.signIn(b.dataset.k).then(ok=>{if(ok&&!pendingCloud){close();if(acctNext==='map')show('sMap')}});break;
+ case'guest':openGuestWarn();break;
+ case'guestChk':{const g=$('guestGo');if(g)g.disabled=!$('guestChk').checked;return}
+ case'guestGo':if($('guestChk')&&$('guestChk').checked){A.mode='guest';A.agreed=now();saveA();close();renderAcct();if(acctNext==='map')show('sMap')}break;
+ case'cloudLoad':applyCloud();close();if(acctNext==='map')show('sMap');break;
+ case'cloudKeep':pendingCloud=null;Cloud.save(true);close();toast(`Signed in as ${A.name}. Cloud save is on`);renderAcct();if(acctNext==='map')show('sMap');break;
+ case'cloudNow':Cloud.save(true).then(()=>{toast('Saved to the cloud');openOptions()});break;case'toStart':show('sStart');break;case'toGame':show('sGame');break;
+ case'startVip':openShop('vip');break;
+ case'startAch':openGoals('ach');break;case'options':openOptions();break;
+ case'opt':{const k=b.dataset.k;S.opt[k]=!S.opt[k];if(k==='sfx'&&S.opt.sfx)Snd.play('coin');if(k==='vib')vib(30);openOptions();break}
+ case'node':{const n=+b.dataset.n;if(n===S.stage.n)show('sGame');else if(n<S.stage.n)toast(`Level ${n} completed`);else toast(`Finish level ${S.stage.n} first`);break}case'shop':openShop();break;case'chest':openChest();break;case'boost':openShop('boosts');break;
+ case'close':close();break;case'tab':openShop(b.dataset.t);break;
+ case'up':{const u=UP.find(x=>x.k===b.dataset.k),c=upCost(u);if(S.coins>=c&&S.up[u.k]<8){S.coins-=c;S.up[u.k]++;toast(u.n+' upgraded!')}openShop();break}
+ case'egem':if(S.gems>=30){S.gems-=30;S.energy+=25;toast('+25 energy')}openShop();break;
+ case'ead':showAd('+10 energy',()=>{S.energy+=10;toast('+10 energy')});break;
+ case'dgem':if(S.gems>=50){S.gems-=50;boost(30*60e3)}openShop();break;
+ case'dad':showAd('2× coins for 10 min',()=>boost(10*60e3));break;
+ case'skip':if(S.gems>=40){S.gems-=40;S.freeAt=0;toast('Free chest ready!')}openShop();break;
+ case'buy':if(NATIVE)Monet.buy('gems_'+b.dataset.g);else{S.gems+=+b.dataset.g;toast(`+${b.dataset.g} gems (test purchase)`);openShop()}break;
+ case'starter':if(NATIVE)Monet.buy('starter_pack');else{Monet.onGrant('starter_pack')}break;
+ case'sub':if(NATIVE)Monet.buy('premium_monthly');else{Monet.onGrant('premium_monthly');openShop('vip')}break;
+ case'automerge':S.autoMerge=!S.autoMerge;toast(S.autoMerge?'Auto-merger on':'Auto-merger off');ov.classList.contains('on')&&box.querySelector('.tabs')?openShop():openOptions();break;
+ case'cbuyg':{const c=COINPACKS_GEM.find(x=>x.g===+b.dataset.g);if(c&&S.gems>=c.g){S.gems-=c.g;const v=unit()*c.m;addCoins(v);toast(`+${fmt(v)} coins`)}openShop();break}
+ case'cbuye':if(NATIVE)Monet.buy(b.dataset.id);else{Monet.onGrant(b.dataset.id);openShop()}break;
+ case'restore':if(NATIVE)Monet.restore();else toast('Nothing to restore in test mode');break;
+ case'goals':openGoals();break;case'gtab':openGoals(b.dataset.t);break;
+ case'stageinfo':openStageInfo();break;case'complete':completeStage();break;
+ case'dclaim':{const g=S.daily.goals[+b.dataset.i];if(g&&!g.c&&dProg(g)>=g.n){g.c=true;const dc=unit()*2;addCoins(dc);toast(`+${fmt(dc)} coins`)}openGoals();break}
+ case'dbonus':if(!S.daily.bonus&&S.daily.goals.every(g=>g.c)){S.daily.bonus=true;const bc=unit()*6;addCoins(bc);S.freeAt=0;toast(`+${fmt(bc)} coins and a free chest!`)}openGoals();break;
+ case'aclaim':{const a=ACH.find(x=>x.k===b.dataset.k);if(a&&achCan(a)){const t=S.ach[a.k]||0;S.ach[a.k]=t+1;const ac=unit()*3*(t+1);addCoins(ac);toast(`${a.n} ★${t+1}: +${fmt(ac)} coins`)}openGoals();break}
+ case'cfree':openC(true);break;case'cgem':openC(false);break;
+ case'collect':addCoins(+b.dataset.v);close();break;
+ case'reset':if(resetArm){const o=S.opt;S=DEF();S.opt=o;S.stage.base={...S.stats};ensureDaily();builtStage=0;prev.fill(-1);[1,1,1,2,2].forEach(l=>place(l));renderBoard();renderColl();close();resetArm=false;save();show('sStart')}else{resetArm=true;openOptions()}break;
+ }hud();save()});
+
+/* first run: put a few snacks on the board so the player can merge right away */
+if(!S.board.some(Boolean)){[1,1,1,2,2].forEach(l=>place(l))}
+
+Monet.onGrant=id=>{if(id==='premium_monthly'){const was=premium();S.premiumUntil=Math.max(S.premiumUntil,now())+31*864e5;if(!was){Snd.play('win');toast('Welcome to Premium! Auto-merger and Auto-chef are on')}}
+ else if(id.startsWith('coins_')){const c=COINPACKS_EUR.find(x=>x.id===id);if(c){const v=unit()*c.m;addCoins(v);toast(`+${fmt(v)} coins. Thank you!`)}}
+ else if(id==='starter_pack'){if(!S.starter){S.starter=true;S.gems+=500;S.energy+=50;if(S.up.oven<8)S.up.oven++;Snd.play('win');toast('Starter Pack: +500 gems, +50 energy!')}}
+ else if(id.startsWith('gems_')){const g=+id.slice(5);S.gems+=g;toast(`+${g} gems. Thank you!`)}
+ hud();save();if(ov.classList.contains('on')&&box.querySelector('.tabs'))openShop()};
+let monetStarted=false;const startMonet=()=>{if(monetStarted)return;monetStarted=true;Monet.init().finally(()=>Cloud.init())};
+if(NATIVE){document.addEventListener('deviceready',startMonet,{once:true});setTimeout(startMonet,2500)}
+ensureDaily();if(!S.stage.base||S.stage.base.bakes===undefined)S.stage.base={...S.stats};
+tickEnergy();renderBoard();renderColl();hud();show('sStart');
+if(!NATIVE)document.querySelector('.note').hidden=false;else document.querySelector('.note').hidden=true;
+let last=now(),sv=0;
+{const away=Math.min(8*3600e3,now()-S.seen);if(premium()&&away>60e3){const v=Math.round(autoRate()*away/1000);if(v>0){addCoins(v);setTimeout(()=>toast(`Auto-chef earned ${fmt(v)} coins while you were away`),1200)}}}
+let autoT=0;
+const autoMergeStep=()=>{if(drag)return;const needs={};stageDef(S.stage.n).forEach(q=>{if(q.t==='have')needs[q.l]=(needs[q.l]||0)+q.n});const c=cap(),pos={};
+ S.board.forEach((l,i)=>{if(l)(pos[l]=pos[l]||[]).push(i)});
+ for(const l of Object.keys(pos).map(Number).sort((a,b)=>a-b)){const ps=pos[l];if(l+1>c||ps.length<2)continue;if(needs[l]&&ps.length-2<needs[l])continue;
+  const [a,b]=ps;S.board[b]=l+1;S.board[a]=0;S.stats.merges++;if(l+1===10)S.stats.goldens++;gainXP(l);const v=Math.round(cv(l+1)*mult());addCoins(v);
+  if(l+1>S.best){S.best=l+1;renderColl();toast(`New recipe: ${NAMES[l]}!`)}
+  if(screen==='sGame'){renderBoard();pop(cells[b].firstChild);floatAt(cells[b],'auto +'+fmt(v));Snd.play('merge',l+1)}return}};
+const loop=setInterval(()=>{const t=now(),dt=(t-last)/1000;last=t;tickEnergy();if(premium()){addCoins(autoRate()*dt);if(S.autoMerge&&(autoT+=dt)>=4){autoT=0;autoMergeStep()}}hud();if((sv+=dt)>5){sv=0;save()}
+ if(ov.classList.contains('on')&&box.querySelector('[data-act="cfree"]')&&now()>=S.freeAt&&box.querySelector('[data-act="cfree"]').disabled&&!box.querySelector('.shake'))openChest()},250);
+document.addEventListener('visibilitychange',()=>{save();if(document.hidden)Cloud.save(true)});addEventListener('pagehide',()=>{save();Cloud.save(true)});
+})();
+</script>
+<script>
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>
