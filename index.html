@@ -82,10 +82,12 @@ h1{font:400 30px/1.05 'Lilita One',sans-serif;color:#fff;margin:2px 0 0;text-ali
 .ghost{position:fixed;pointer-events:none;z-index:50;transform:translate(-50%,-60%) scale(1.15);filter:drop-shadow(0 8px 6px rgba(0,0,0,.3))}
 .coll{display:flex;gap:4px;background:rgba(0,0,0,.18);border-radius:14px;padding:6px}
 .coll div{flex:1;aspect-ratio:1}.coll svg{width:100%;height:100%}.coll div{position:relative}.coll .lock svg{filter:brightness(0);opacity:.28}.coll em{position:absolute;inset:auto 0 -2px;text-align:center;font:400 10px/1 'Lilita One';color:#fff;font-style:normal;text-shadow:0 1px 0 rgba(0,0,0,.5)}
-.coll .locked:after{content:'';position:absolute;top:0;right:0;width:9px;height:9px;border-radius:2px;background:#3a1d10;box-shadow:0 -3px 0 -1px #3a1d10}
+
 .unlock{display:flex;gap:12px;align-items:center;background:var(--cell);border-radius:16px;padding:10px;margin:6px 0}.unlock svg{width:56px;height:56px;flex:none}
 .offer{display:flex;gap:10px;align-items:center;background:linear-gradient(120deg,#ffe48a,#ffc9e3);color:#3a1d10;border-radius:16px;padding:12px;margin-bottom:6px}.offer .t{flex:1}.offer small{display:block;font-size:13px}
 .rar{font:400 13px 'Lilita One'}
+.ri{display:inline-flex;width:22px;height:22px;flex:none}.req .ri{width:34px;height:34px}.ri svg{width:100%!important;height:100%!important}
+.ri[data-f="2"] svg{filter:hue-rotate(120deg)}.ri[data-f="3"] svg{filter:hue-rotate(205deg)}.ri[data-f="4"] svg{filter:hue-rotate(48deg) brightness(1.05)}.ri[data-f="5"]{border-radius:50%;background:conic-gradient(#ff6fa5,#ffd23c,#3ccf8e,#5b7cff,#ff6fa5)}
 .acct{display:flex;align-items:center;gap:6px;color:#fff;font-size:14px;margin:0;min-height:24px;flex-wrap:wrap;justify-content:center}.acct svg{width:20px;height:20px}
 .link{background:none;color:#fff;text-decoration:underline;font-weight:800;min-height:32px;padding:0 4px}
 .logins{display:flex;flex-direction:column;gap:10px;margin-top:6px}
@@ -146,12 +148,55 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @keyframes shake{0%,100%{transform:rotate(0)}25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
 .shake{animation:shake .25s 3}
 @media (prefers-reduced-motion:reduce){.shake,.hero .s,.hero .big,.node.cur{animation:none}.bar i{transition:none}}
+
+/* ---- fit: every screen fills exactly one viewport, inside the safe areas ---- */
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{position:fixed;inset:0}
+.screen{height:100%;min-height:0}
+.game{height:100%;max-width:600px;margin:0 auto;display:flex;flex-direction:column;gap:clamp(4px,1.1dvh,10px);overflow:hidden;
+ padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+.game>*{flex:none}
+.bwrap{flex:1 1 0!important;min-height:0;display:flex;align-items:center;justify-content:center}
+.board{grid-template-rows:repeat(7,minmax(0,1fr));width:100%;height:100%}
+.cell{aspect-ratio:auto!important}
+.start{padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));gap:clamp(6px,1.8dvh,14px)!important;overflow:hidden}
+.hero{transform:scale(var(--hs,1));margin:calc((var(--hs,1) - 1) * 95px) 0}
+.title{font-size:clamp(38px,8.5dvh,64px)!important}
+.play{min-height:clamp(54px,9dvh,76px)!important;font-size:clamp(26px,4.6dvh,36px)!important}
+.map{padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+.mfoot{padding-bottom:max(14px,env(safe-area-inset-bottom))!important}
+.ov{padding:max(12px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))!important}
+.box{max-height:100%!important}
+.toast{top:max(14px,env(safe-area-inset-top))!important}
+.coll{gap:2px!important;padding:4px!important}.coll div{aspect-ratio:auto!important;height:clamp(18px,3.2dvh,30px)}
+@media (max-height:740px){.act{min-height:54px!important}.act svg{width:24px!important;height:24px!important}.stage{min-height:52px!important;padding:6px 8px!important}.pill{padding:4px 8px!important}.pill b{font-size:17px!important}.sn{font-size:19px!important}}
+@media (max-height:620px){.coll{display:none!important}.lvl{font-size:12px}.act{min-height:46px!important;font-size:12px!important}.act.main{font-size:18px!important}.hud .round{width:38px;height:38px}}
+@media (min-width:700px) and (min-height:900px){.game{max-width:680px}.act{min-height:76px!important}.pill b{font-size:22px!important}}
+/* ---- items: flavors, fusion, junk ---- */
+.it[data-f="2"] svg{filter:hue-rotate(120deg) saturate(1.15)}.it[data-f="3"] svg{filter:hue-rotate(205deg) saturate(1.2)}.it[data-f="4"] svg{filter:hue-rotate(48deg) saturate(1.25) brightness(1.05)}
+.it .fl{position:absolute;left:-2px;top:-2px;width:14px;height:14px;border-radius:50%;border:2px solid #fff;box-shadow:0 1px 0 rgba(0,0,0,.3)}
+.it.fus:before{content:'';position:absolute;inset:-6%;border-radius:50%;background:conic-gradient(#ff6fa5,#ffd23c,#3ccf8e,#5b7cff,#ff6fa5);opacity:.55;filter:blur(4px);animation:spin 3s linear infinite;z-index:-1}
+@keyframes spin{to{transform:rotate(360deg)}}
+.it.junk{filter:drop-shadow(0 3px 0 rgba(0,0,0,.25)) saturate(.8)}
+.cell.junkc{background:repeating-linear-gradient(45deg,var(--cell),var(--cell) 6px,var(--cell2) 6px,var(--cell2) 12px)}
+.trash{white-space:nowrap;position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:48;background:#3a1d10;color:#fff;border:3px dashed #ffc531;border-radius:20px;padding:10px 18px;display:flex;align-items:center;gap:10px;font-weight:800;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+.trash svg{width:34px;height:34px}.trash.over{background:#e8452c;transform:translateX(-50%) scale(1.08)}
+.stage.gold{background:linear-gradient(120deg,#fff3c4,#ffd34d);box-shadow:0 0 0 3px #ffc531,0 4px 0 rgba(0,0,0,.2)}
+.stage.boss .sn{color:#b3261e}
+/* ---- map zones ---- */
+.band.dark{background:linear-gradient(180deg,#14060a,#3a0d14 40%,#1d070b)!important;opacity:1!important}
+.deco{position:absolute;width:38px;height:38px;margin:-19px 0 0 -19px;opacity:.42;pointer-events:none}.deco svg{width:100%;height:100%}
+.deco.sk{opacity:.8;width:34px;height:34px}
+.r1a{stroke:#5a0f16;stroke-width:18}.r2a{stroke:#ff6a2b;stroke-width:5;stroke-dasharray:2 12}
+.node.ab.lock{background:#2a0d12;color:#ff6a6a;border-color:#5a1a22}
+.node .boss{position:absolute;top:-22px;left:50%;width:28px;height:28px;margin-left:-14px}.node .boss svg{width:100%;height:100%}
+.node.bossn{width:66px;height:66px;margin:-33px 0 0 -33px}
+.zone.dark{background:#ff3b3b;color:#fff}
 </style>
 <style>
 @font-face{font-family:'Lilita One';src:url(fonts/lilita-one.woff2) format('woff2');font-weight:400;font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito-600.woff2) format('woff2');font-weight:600;font-display:swap}
 @font-face{font-family:Nunito;src:url(fonts/nunito-800.woff2) format('woff2');font-weight:800;font-display:swap}
-.game{padding-top:max(12px,env(safe-area-inset-top));padding-bottom:max(20px,env(safe-area-inset-bottom))}
 </style>
 </head>
 <body>
@@ -168,7 +213,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   <p class="acct" id="acctLine"></p>
 </section>
 <section class="screen map" id="sMap" hidden>
-  <header class="mhead"><button class="round" data-act="toStart" aria-label="Back to start" id="bBack"></button><b>Level map</b><span class="mcoins" id="mCoins"></span></header>
+  <header class="mhead"><button class="round" data-act="toStart" aria-label="Back to start" id="bBack"></button><b id="mTitle">Level map</b><span class="mcoins" id="mCoins"></span></header>
   <div class="mscroll" id="mScroll"><div class="mapc" id="mapc"></div></div>
   <div class="mfoot"><button class="play" data-act="toGame" id="mPlay">Play</button></div>
 </section>
@@ -181,7 +226,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
   </div>
   <div class="lvl"><span id="lv">Chef rank 1</span><div class="bar"><i id="xp"></i></div></div>
   <div class="stage" id="stage" data-act="stageinfo"></div>
-  <div class="board" id="board"></div>
+  <div class="bwrap" id="bwrap"><div class="board" id="board"></div></div>
   <div class="coll" id="coll"></div>
   <div class="acts">
     <button class="act" data-act="shop" id="aShop"></button>
@@ -190,14 +235,14 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
     <button class="act" data-act="chest" id="aChest"></button>
     <button class="act" data-act="boost" id="aBoost"></button>
   </div>
-  <p class="note">Prototype: ads and purchases are simulated. Drag matching snacks together to merge.</p>
+  <div class="trash" id="trash" hidden></div>
 </main>
 <div class="ov" id="ov"><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 <div class="toast" id="toast"></div>
 <script src="config.js"></script>
 <script>
 (()=>{
-const NAMES=['Flour','Dough','Bread','Sandwich','Burger','Pizza','Donut','Cupcake','Layer Cake','Golden Feast'];
+const NAMES=['Flour','Dough','Bread','Sandwich','Burger','Pizza','Donut','Cupcake','Ice Cream','Cherry Pie','Layer Cake','Macaron Tower','Choco Fountain','Wedding Cake','Royal Banquet','Golden Feast'];
 const S3='stroke-width="3" stroke-linejoin="round"';
 const SPR=[
 `<path d="M18 18h28l4 36H14z" fill="#f3ead8" stroke="#8a6a45" ${S3}/><path d="M18 18l4-6h20l4 6" fill="#e6d7bb" stroke="#8a6a45" ${S3}/><path d="M32 30v16M32 34l-5-4M32 34l5-4M32 40l-5-4M32 40l5-4" stroke="#d9a430" stroke-width="3" stroke-linecap="round" fill="none"/>`,
@@ -208,10 +253,26 @@ const SPR=[
 `<path d="M10 14q22-8 44 0L32 56z" fill="#ffcf4a" stroke="#b86a1c" ${S3}/><path d="M10 14q22-8 44 0" stroke="#d58a32" stroke-width="7" fill="none" stroke-linecap="round"/><circle cx="26" cy="24" r="4" fill="#d8342a"/><circle cx="38" cy="26" r="4" fill="#d8342a"/><circle cx="32" cy="38" r="3.5" fill="#d8342a"/>`,
 `<circle cx="32" cy="34" r="22" fill="#d99a52" stroke="#7a4318" stroke-width="3"/><path d="M13 31a19 17 0 0 1 38 0c0 4-3 6-5 4s-4 3-7 1-4 3-8 1-5 3-8 0-4 2-6 0-4-2-4-6z" fill="#ff7fb0"/><circle cx="32" cy="33" r="7" style="fill:var(--cell)" stroke="#7a4318" stroke-width="3"/><path d="M20 24l3 2M42 22l-2 3M24 38l3-1M41 37l2 2" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>`,
 `<path d="M16 34h32l-4 22H20z" fill="#6fb6e8" stroke="#2c5d86" ${S3}/><path d="M24 36l2 18M32 36v18M40 36l-2 18" stroke="#2c5d86" stroke-width="2"/><path d="M14 34c-2-8 6-12 10-10 0-8 16-8 16 0 4-2 12 2 10 10z" fill="#fff0f6" stroke="#c46a8e" ${S3}/><circle cx="32" cy="14" r="5" fill="#e8452c"/>`,
+`<path d="M22 32l10 26 10-26z" fill="#e3a857" stroke="#8a5a1c" ${S3}/><path d="M25 37l13 7M28 47l8-5" stroke="#b98034" stroke-width="2"/><circle cx="25" cy="27" r="9" fill="#ffd1e3" stroke="#c46a8e" stroke-width="3"/><circle cx="39" cy="27" r="9" fill="#fff4e2" stroke="#b98a5a" stroke-width="3"/><circle cx="32" cy="17" r="9" fill="#a8e0c8" stroke="#3f8a6a" stroke-width="3"/><circle cx="33" cy="7" r="3.2" fill="#e8452c"/>`,
+`<ellipse cx="32" cy="40" rx="26" ry="14" fill="#d8913f" stroke="#7a4318" stroke-width="3"/><ellipse cx="32" cy="37" rx="21" ry="9.5" fill="#b8324a"/><path d="M15 37h34M22 29l20 16M42 29L22 45M32 28v18" stroke="#f2c37e" stroke-width="3" stroke-linecap="round"/><circle cx="27" cy="33" r="2.2" fill="#ff5a6e"/><circle cx="38" cy="41" r="2.2" fill="#ff5a6e"/>`,
 `<rect x="10" y="34" width="44" height="20" rx="3" fill="#ffd8e6" stroke="#9b4466" stroke-width="3"/><rect x="18" y="20" width="28" height="14" rx="3" fill="#fff4e2" stroke="#9b4466" stroke-width="3"/><path d="M10 40q5 5 11 0t11 0 11 0 11 0" stroke="#e8558c" stroke-width="4" fill="none"/><path d="M32 8v12" stroke="#3a7bd5" stroke-width="3"/><path d="M32 3c3 3 2 6 0 6s-3-3 0-6z" fill="#ffb020"/>`,
+`<path d="M32 5L13 57h38z" fill="#fff4f8" stroke="#c46a8e" ${S3}/><ellipse cx="32" cy="18" rx="5.5" ry="3.8" fill="#ff9ec4"/><ellipse cx="27" cy="29" rx="5.5" ry="3.8" fill="#a8e0c8"/><ellipse cx="37" cy="29" rx="5.5" ry="3.8" fill="#ffe17a"/><ellipse cx="23" cy="40" rx="5.5" ry="3.8" fill="#c8b6ff"/><ellipse cx="32" cy="40" rx="5.5" ry="3.8" fill="#ff9ec4"/><ellipse cx="41" cy="40" rx="5.5" ry="3.8" fill="#a8e0c8"/><ellipse cx="19" cy="51" rx="5.5" ry="3.8" fill="#ffe17a"/><ellipse cx="28" cy="51" rx="5.5" ry="3.8" fill="#c8b6ff"/><ellipse cx="37" cy="51" rx="5.5" ry="3.8" fill="#ff9ec4"/><ellipse cx="46" cy="51" rx="5.5" ry="3.8" fill="#ffe17a"/>`,
+`<rect x="29" y="10" width="6" height="40" fill="#6b3a1e"/><ellipse cx="32" cy="17" rx="10" ry="4" fill="#8a4b25" stroke="#4a2410" stroke-width="2.5"/><path d="M23 18q-2 7 1 13M41 18q2 7-1 13" stroke="#6b3a1e" stroke-width="3.5" fill="none"/><ellipse cx="32" cy="32" rx="17" ry="5" fill="#8a4b25" stroke="#4a2410" stroke-width="2.5"/><path d="M16 33q-3 8 1 15M48 33q3 8-1 15" stroke="#6b3a1e" stroke-width="4" fill="none"/><ellipse cx="32" cy="51" rx="25" ry="7" fill="#d6d6e2" stroke="#5a5a70" stroke-width="3"/><circle cx="20" cy="49" r="3" fill="#e8452c"/><circle cx="44" cy="50" r="3" fill="#ffd34d"/><circle cx="32" cy="53" r="2.6" fill="#7fd07a"/>`,
+`<rect x="9" y="42" width="46" height="14" rx="3" fill="#fffaf2" stroke="#b9a07a" stroke-width="3"/><rect x="15" y="29" width="34" height="13" rx="3" fill="#fffaf2" stroke="#b9a07a" stroke-width="3"/><rect x="21" y="17" width="22" height="12" rx="3" fill="#fffaf2" stroke="#b9a07a" stroke-width="3"/><path d="M9 47q4 4 8 0t8 0 8 0 8 0 8 0 6 0M15 34q4 3 7 0t7 0 7 0 7 0 6 0" stroke="#ffb3c8" stroke-width="2.5" fill="none"/><path d="M32 15c-4-6-10-1-5 3l5 4 5-4c5-4-1-9-5-3z" fill="#ff5a7e"/>`,
+`<path d="M8 46a24 23 0 0 1 48 0z" fill="#ffd34d" stroke="#a46a00" ${S3}/><path d="M18 34q6-8 14-9" stroke="#fff3b0" stroke-width="3.5" fill="none" stroke-linecap="round"/><rect x="4" y="46" width="56" height="8" rx="4" fill="#e8a400" stroke="#a46a00" stroke-width="3"/><circle cx="32" cy="21" r="4.5" fill="#e8a400" stroke="#a46a00" stroke-width="2.5"/><path d="M23 14l2-8 7 5 7-5 2 8z" fill="#e8452c" stroke="#7a1d10" stroke-width="2" stroke-linejoin="round"/>`,
 `<rect x="10" y="32" width="44" height="22" rx="4" fill="#ffd34d" stroke="#a46a00" stroke-width="3"/><path d="M10 40q5 5 11 0t11 0 11 0 11 0" stroke="#fff3b0" stroke-width="4" fill="none"/><path d="M16 28l4-16 8 10 4-12 4 12 8-10 4 16z" fill="#ffc531" stroke="#a46a00" ${S3}/><circle cx="32" cy="21" r="3" fill="#e8452c"/><path d="M54 10l2 4 4 2-4 2-2 4-2-4-4-2 4-2z" fill="#fff"/>`
 ];
-const spr=l=>`<svg viewBox="0 0 64 64">${SPR[l-1]}</svg>`;
+const spr=l=>`<svg viewBox="0 0 64 64">${SPR[Math.max(1,Math.min(SPR.length,l))-1]}</svg>`;
+/* ---------- item model: tier + flavor*100, junk is negative ---------- */
+const MAXT=16,FLAV_T=7,FUSION_LVL=40;
+const JUNK={'-1':{n:'Burnt Dough',s:`<ellipse cx="32" cy="42" rx="22" ry="13" fill="#2b211c" stroke="#120c09" stroke-width="3"/><ellipse cx="25" cy="38" rx="6" ry="2.5" fill="#4a3a30"/><path d="M24 24q-4-6 0-10M34 26q-4-7 1-12M44 24q-3-5 0-9" stroke="#9a9aa6" stroke-width="3" fill="none" stroke-linecap="round" opacity=".85"/>`},
+ '-2':{n:'Moldy Flour',s:`<path d="M18 18h28l4 36H14z" fill="#d9dcc0" stroke="#6a6a45" ${S3}/><path d="M18 18l4-6h20l4 6" fill="#c8caa8" stroke="#6a6a45" ${S3}/><circle cx="26" cy="32" r="5" fill="#7fb85a"/><circle cx="38" cy="42" r="6" fill="#5f9a44"/><circle cx="35" cy="28" r="3" fill="#9bd06f"/><circle cx="24" cy="46" r="3.5" fill="#7fb85a"/>`},
+ '-3':{n:'Failed Mess',s:`<path d="M32 18c6 0 8 6 14 5s8 8 4 12 2 10-4 12-6 8-14 6-12 2-14-4-8-6-6-12 2-10 6-13 6-6 12-6z" fill="#7a5a3a" stroke="#3a2614" stroke-width="3" stroke-linejoin="round"/><circle cx="26" cy="34" r="3" fill="#a8845a"/><circle cx="38" cy="40" r="2.5" fill="#a8845a"/><path d="M44 12l3 3M47 12l-3 3M17 16l3 3M20 16l-3 3" stroke="#3a2614" stroke-width="2"/>`}};
+const FLV=[null,{n:'Strawberry',c:'#ff5f9e'},{n:'Mint',c:'#2fcf87'},{n:'Blueberry',c:'#5b7cff'},{n:'Lemon',c:'#ffcf26'},{n:'Rainbow',c:'conic-gradient(#ff6fa5,#ffd23c,#3ccf8e,#5b7cff,#ff6fa5)'}];
+const T=v=>v>0?v%100:0,F=v=>v>0?Math.floor(v/100):0,mk=(t,f)=>t+(f||0)*100;
+const itemName=v=>v<0?JUNK[v].n:F(v)?`${FLV[F(v)].n} ${NAMES[T(v)-1]}`:NAMES[T(v)-1];
+const itemSvg=v=>v<0?`<svg viewBox="0 0 64 64">${JUNK[v].s}</svg>`:spr(T(v));
+const itemHtml=v=>{if(!v)return'';if(v<0)return`<div class="it junk">${itemSvg(v)}</div>`;const f=F(v);return`<div class="it${f===5?' fus':''}" data-f="${f}">${itemSvg(v)}${f&&f<5?`<i class="fl" style="background:${FLV[f].c}"></i>`:''}<b>${T(v)}</b></div>`};
 const I={
  coin:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="#ffc531" stroke="#a46a00" stroke-width="2"/><circle cx="12" cy="12" r="5" fill="none" stroke="#a46a00" stroke-width="2"/></svg>',
  gem:'<svg viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z" fill="#4fd1c5" stroke="#1d6b66" stroke-width="2" stroke-linejoin="round"/><path d="M2 9h20M9 3l3 6 3-6M12 9v13" stroke="#1d6b66" stroke-width="1.4" fill="none"/></svg>',
@@ -228,16 +289,21 @@ const I={
  gear:'<svg viewBox="0 0 64 64"><path d="M28 6h8l2 8 6 3 7-4 6 6-4 7 3 6 8 2v8l-8 2-3 6 4 7-6 6-7-4-6 3-2 8h-8l-2-8-6-3-7 4-6-6 4-7-3-6-8-2v-8l8-2 3-6-4-7 6-6 7 4 6-3z" fill="#9aa7b8" stroke="#3d4a5c" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="32" r="9" fill="#fff" stroke="#3d4a5c" stroke-width="3"/></svg>',
  map:'<svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3z" fill="#9fdc8a" stroke="#2e6b2a" stroke-width="2" stroke-linejoin="round"/><path d="M9 3v15M15 6v15" stroke="#2e6b2a" stroke-width="2"/><circle cx="12" cy="11" r="2.4" fill="#e8452c"/></svg>',
  back:'<svg viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="#3a1d10" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+ skull:'<svg viewBox="0 0 24 24"><path d="M12 2C7 2 4 5.5 4 10c0 3 1.5 5 3 6v3h10v-3c1.5-1 3-3 3-6 0-4.5-3-8-8-8z" fill="#f2efe8" stroke="#2a0d12" stroke-width="1.6"/><circle cx="9" cy="11" r="2.2" fill="#2a0d12"/><circle cx="15" cy="11" r="2.2" fill="#2a0d12"/><path d="M12 13.5l-1 2h2z" fill="#2a0d12"/><path d="M9.5 19v2M12 19v2M14.5 19v2" stroke="#2a0d12" stroke-width="1.4"/></svg>',
+ flame:'<svg viewBox="0 0 24 24"><path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-3 2-5 3-6 0 2 1 3 2 3 0-3-1-6 1-9z" fill="#ff6a2b"/><path d="M12 10c1 2 3 3 3 6a3 3 0 0 1-6 0c0-2 2-3 3-6z" fill="#ffd34d"/></svg>',
+ spray:'<svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="13" rx="2" fill="#4fd1c5" stroke="#1d6b66" stroke-width="1.6"/><path d="M9 9V6h5v3M14 7h4l1 2" fill="none" stroke="#1d6b66" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 4l1-1M21 7h1.5M20 10l1 1" stroke="#1d6b66" stroke-width="1.4" stroke-linecap="round"/><rect x="9" y="13" width="6" height="5" rx="1" fill="#fff"/></svg>',
+ trash:'<svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 13.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="#c9c9d6" stroke="#fff" stroke-width="1.6"/><path d="M3 7h18M9 7V4h6v3M10 11v7M14 11v7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
+ shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#5b7cff" stroke="#1d2f86" stroke-width="1.6"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
  rocket:'<svg viewBox="0 0 64 64"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" fill="#7b3fe4" stroke="#2d1263" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="24" r="5" fill="#fff"/><path d="M22 40l-8 10 12-2zM42 40l8 10-12-2z" fill="#ffc531" stroke="#2d1263" stroke-width="3" stroke-linejoin="round"/><path d="M27 44l5 14 5-14z" fill="#ff7a3a"/></svg>'
 };
-const CELLS=35,BASE_E=20,FREE_MS=4*3600e3,CHEST=150,LEVEL_GEMS=Math.round(CHEST*.2);
+const CELLS=35,BASE_E=30,FREE_MS=4*3600e3,CHEST=150,CLEAN_E=5,AD_CAP=8;
 /* recipes unlock as you complete levels: level of snack -> levels completed needed */
-const UNL={5:4,6:9,7:16,8:25,9:36,10:50};
-const UP=[{k:'oven',n:'Better Oven',d:'+8% chance to bake Dough instead of Flour',b:60,g:4},
- {k:'regen',n:'Fast Stove',d:'Energy refills 10% faster',b:90,g:3.6},
- {k:'pantry',n:'Bigger Pantry',d:'+5 max energy',b:120,g:3.4},
- {k:'income',n:'Secret Recipe',d:'+25% coins from every merge',b:100,g:3}];
-const LOOT=[{p:38,t:'coins',r:'Common',n:'Coin pile'},{p:24,t:'energy',r:'Common',n:'+15 energy'},{p:20,t:'item',d:2,r:'Common',n:'Snack'},
+const UNL={5:5,6:12,7:22,8:35,9:55,10:80,11:110,12:150,13:200,14:260,15:330,16:420};
+const UP=[{k:'oven',n:'Better Oven',d:'+7% chance to bake one tier higher',b:80,g:4,mx:10},
+ {k:'regen',n:'Fast Stove',d:'Energy refills 8% faster',b:120,g:3.8,mx:12},
+ {k:'pantry',n:'Bigger Pantry',d:'+5 max energy',b:150,g:3.5,mx:12},
+ {k:'income',n:'Secret Recipe',d:'+25% coins from every merge',b:100,g:3.2,mx:15}];
+const LOOT=[{p:34,t:'coins',r:'Common',n:'Coin pile'},{p:22,t:'energy',r:'Common',n:'+15 energy'},{p:20,t:'item',d:2,r:'Common',n:'Snack'},{p:6,t:'spray',r:'Common',n:'2 Cleaning Sprays'},
  {p:10,t:'item',d:1,r:'Rare',n:'Rare snack'},{p:6,t:'boost',r:'Rare',n:'2× coins for 15 min'},{p:1.5,t:'upgrade',r:'Epic',n:'Free upgrade level'},{p:.5,t:'item',d:0,r:'Legendary',n:'Legendary snack'}];
 const RCOL={Common:'#8a6a55',Rare:'#2b7bd6',Epic:'#8a3fe4',Legendary:'#d48a00'};
 const PREMIUM_PRICE='€4.99';
@@ -246,7 +312,7 @@ const COINPACKS_EUR=[{id:'coins_small',m:100,p:'€0.99'},{id:'coins_medium',m:6
 const GEMPACKS=[{g:100,p:'€0.99'},{g:550,p:'€4.99',tag:'Popular · +10% extra'},{g:1200,p:'€9.99',tag:'+20% extra'},{g:2600,p:'€19.99',tag:'Best value · +30% extra'}];
 const $=s=>document.getElementById(s);
 const now=()=>Date.now();
-const DEF=()=>({coins:20,gems:0,energy:BASE_E,eT:now(),board:Array(CELLS).fill(0),xp:0,lvl:1,up:{oven:0,regen:0,pantry:0,income:0},seen:now(),freeAt:0,boostUntil:0,best:1,noAds:false,premiumUntil:0,autoMerge:true,starter:false,login:{last:'',idx:-1,claimed:''},combo:0,lastMerge:0,opt:{sfx:true,music:true,vib:true},stats:{bakes:0,merges:0,chests:0,ads:0,earned:0,goldens:0,stagesDone:0,streak:0,lastDay:''},stage:{n:1,base:{},told:false},daily:null,ach:{}});
+const DEF=()=>({ver:3,sprays:2,goldenUntil:0,goldenNext:0,shieldUntil:0,adDay:{d:'',n:0},coins:20,gems:0,energy:40,eT:now(),board:Array(CELLS).fill(0),xp:0,lvl:1,up:{oven:0,regen:0,pantry:0,income:0},seen:now(),freeAt:0,boostUntil:0,best:1,noAds:false,premiumUntil:0,autoMerge:true,starter:false,login:{last:'',idx:-1,claimed:''},combo:0,lastMerge:0,opt:{sfx:true,music:true,vib:true},stats:{bakes:0,merges:0,chests:0,ads:0,earned:0,goldens:0,stagesDone:0,streak:0,lastDay:'',fails:0,cleaned:0,lucky:0,fusions:0},stage:{n:1,base:{},told:false},daily:null,ach:{}});
 
 /* Monetization adapter: real AdMob + store purchases inside the app, simulated in a browser */
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -271,23 +337,34 @@ const Monet={
 };
 let lastInter=now();
 let S;
-try{const r=JSON.parse(localStorage.getItem('snackfactory_v2'));S=r&&r.board&&r.board.length===CELLS?Object.assign(DEF(),r):DEF();S.stats=Object.assign(DEF().stats,S.stats);S.opt=Object.assign(DEF().opt,S.opt);S.up=Object.assign(DEF().up,S.up);S.login=Object.assign(DEF().login,S.login||{})}catch(e){S=DEF()}
-const save=()=>{S.seen=now();try{localStorage.setItem('snackfactory_v2',JSON.stringify(S))}catch(e){}if(typeof Cloud!=='undefined')Cloud.save(false)};
-const regenMs=()=>120000*0.9**S.up.regen;
+try{const r=JSON.parse(localStorage.getItem('snackfactory_v3'));S=r&&r.ver===3&&r.board&&r.board.length===CELLS?Object.assign(DEF(),r):DEF();S.stats=Object.assign(DEF().stats,S.stats);S.opt=Object.assign(DEF().opt,S.opt);S.up=Object.assign(DEF().up,S.up);S.login=Object.assign(DEF().login,S.login||{})}catch(e){S=DEF()}
+const save=()=>{S.seen=now();try{localStorage.setItem('snackfactory_v3',JSON.stringify(S))}catch(e){}if(typeof Cloud!=='undefined')Cloud.save(false)};
+const regenMs=()=>120000*0.92**S.up.regen;
 const premium=()=>S.premiumUntil>now();
 const maxE=()=>BASE_E+5*S.up.pantry+(premium()?10:0);
 const autoRate=()=>cv(Math.max(2,S.best-1))/120*(1+.25*S.up.income);
 const capFor=done=>{let c=4;for(const l in UNL)if(done>=UNL[l])c=Math.max(c,+l);return c};
+const nextUnlock=()=>{const c=cap();return c<MAXT?{t:c+1,at:UNL[c+1]+1}:null};
 const cap=()=>capFor(S.stage.n-1);
-const mult=()=>(1+.25*S.up.income)*(S.boostUntil>now()?2:1);
+const goldenOn=()=>S.goldenUntil>now(),shieldOn=()=>S.shieldUntil>now();
+const mult=()=>(1+.25*S.up.income)*(S.boostUntil>now()?2:1)*(goldenOn()?3:1);
+const ovenBase=n=>n>320?3:n>180?2:n>60?1:0;
+const flavorCount=()=>S.stage.n<60?2:S.stage.n<150?3:4;
+const bakeFailP=()=>{const n=S.stage.n;if(n<15||goldenOn()||shieldOn())return 0;let p=Math.min(.2,.01+(n-15)*.0008);if(n>400)p+=.08;return premium()?p/2:p};
+const mergeFailP=()=>{const n=S.stage.n;if(n<25||goldenOn()||shieldOn())return 0;let p=Math.min(.14,.006+(n-25)*.00035);if(n>400)p+=.06;return premium()?p/2:p};
+const fusionOn=()=>S.stage.n>FUSION_LVL;
+/* result of merging a onto b: >0 new item, 0 = not the same snack, -8 flavors differ, -9 rainbow only with rainbow, -7 locked */
+const mergeRes=(a,b)=>{if(a<=0||b<=0)return 0;const t=T(a);if(t!==T(b)||t>=MAXT)return 0;if(t+1>cap())return -7;const fa=F(a),fb=F(b),nt=t+1;
+ if(nt<FLAV_T)return nt;if(t<FLAV_T)return mk(nt,1+Math.floor(Math.random()*flavorCount()));
+ if(fa===fb)return mk(nt,fa);if(fa===5||fb===5)return -9;return fusionOn()?mk(nt,5):-8};
 const val=l=>0.2*3**(l-1);
 const addCoins=v=>{S.coins+=v;S.stats.earned+=v};
 const cv=l=>l<2?1:Math.round(5*3**(l-2));
 const unit=()=>cv(Math.max(3,S.best));
-const rate=()=>S.board.reduce((a,l)=>a+(l?val(l):0),0)*mult();
-const fmt=n=>{if(n<10)return(Math.floor(n*10)/10).toString();if(n<1000)return Math.floor(n).toString();const u=['K','M','B','T','Qa'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return(n<100?n.toFixed(1):Math.floor(n))+u[i]};
+const rate=()=>0;
+const fmt=n=>{if(n<10)return(Math.floor(n*10)/10).toString();if(n<1000)return Math.floor(n).toString();const u=['K','M','B','T','Qa','Qi','Sx','Sp'];let i=-1;while(n>=1000&&i<u.length-1){n/=1000;i++}return(n<100?n.toFixed(1):Math.floor(n))+u[i]};
 const tm=ms=>{const s=Math.max(0,Math.ceil(ms/1000)),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-const need=()=>Math.round(15*S.lvl**1.4);
+const need=()=>Math.round(20*S.lvl**1.5);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const tickEnergy=()=>{if(S.energy>=maxE()){S.eT=now();return}const g=Math.floor((now()-S.eT)/regenMs());if(g>0){S.energy=Math.min(maxE(),S.energy+g);S.eT+=g*regenMs();if(S.energy>=maxE())S.eT=now()}};
@@ -300,13 +377,19 @@ const pop=el=>{if(!reduced&&el)el.animate([{transform:'scale(.4)'},{transform:'s
 const board=$('board');
 board.innerHTML=Array.from({length:CELLS},(_,i)=>`<div class="cell" data-i="${i}"></div>`).join('');
 const cells=[...board.children];
+const bwrap=$('bwrap');
+const fitBoard=()=>{const r=bwrap.getBoundingClientRect();if(!r.width||!r.height)return;const g=r.height<420?4:6,pd=g+2,c=Math.floor(Math.min((r.width-2*pd-4*g)/5,(r.height-2*pd-6*g)/7));
+ board.style.gap=g+'px';board.style.padding=pd+'px';board.style.width=(5*c+4*g+2*pd)+'px';board.style.height=(7*c+6*g+2*pd)+'px'};
+new ResizeObserver(fitBoard).observe(bwrap);
+const fitStart=()=>{document.documentElement.style.setProperty('--hs',Math.max(.45,Math.min(1,(innerHeight-430)/230)).toFixed(3))};
+addEventListener('resize',fitStart);fitStart();
 const prev=Array(CELLS).fill(-1);
-const renderBoard=()=>{S.board.forEach((l,i)=>{if(prev[i]===l)return;prev[i]=l;cells[i].innerHTML=l?`<div class="it">${spr(l)}<b>${l}</b></div>`:''})};
-const renderColl=()=>{const c=cap();$('coll').innerHTML=NAMES.map((n,i)=>`<div title="${i+1>c?n+': unlocks after level '+UNL[i+1]:n}" class="${i+1>S.best?'lock':''}${i+1>c?' locked':''}">${spr(i+1)}${i+1>c?'<em>'+(UNL[i+1]+1)+'</em>':''}</div>`).join('')};
+const renderBoard=()=>{S.board.forEach((l,i)=>{if(prev[i]===l)return;prev[i]=l;cells[i].innerHTML=itemHtml(l);cells[i].classList.toggle('junkc',l<0)})};
+const renderColl=()=>{const c=cap();$('coll').innerHTML=NAMES.map((n,i)=>`<div title="${i+1>c?n+': unlocks at level '+(UNL[i+1]+1):n}" class="${i+1>S.best?'lock':''}${i+1>c?' locked':''}">${spr(i+1)}${i+1>c?'<em>'+(UNL[i+1]+1)+'</em>':''}</div>`).join('')};
 
 $('aShop').innerHTML=I.shop+'Shop';
 $('bAch').innerHTML=I.trophy+'Achievements';$('bOpt').innerHTML=I.gear+'Options';$('bVip').innerHTML=I.crown+'Premium';$('bBack').innerHTML=I.back;$('bMap').innerHTML=I.map;
-$('hero').innerHTML=`<div class="big">${spr(10)}</div>`+[[5,0,20,0],[6,215,10,.6],[4,8,118,1.2],[8,214,116,.3],[7,120,150,.9]].map(([l,x,y,d])=>`<div class="s" style="left:${x}px;top:${y}px;animation-delay:${d}s">${spr(l)}</div>`).join('');
+$('hero').innerHTML=`<div class="big">${spr(16)}</div>`+[[5,0,20,0],[6,215,10,.6],[4,8,118,1.2],[8,214,116,.3],[7,120,150,.9]].map(([l,x,y,d])=>`<div class="s" style="left:${x}px;top:${y}px;animation-delay:${d}s">${spr(l)}</div>`).join('');
 $('aGoals').innerHTML=I.trophy+'Goals<span class="badge red" id="gb" hidden></span>';
 $('aChest').innerHTML=I.chest+'Chest<span class="badge" id="cb" hidden>FREE</span>';
 $('aBoost').innerHTML=I.rocket+'Boost<span class="badge on" id="bb" hidden></span>';
@@ -318,12 +401,12 @@ const hud=()=>{
  $('aBake').querySelector('span').innerHTML='uses 1 '+I.bolt;
  $('cb').hidden=now()<S.freeAt;
  const gc=claimable(),gb=$('gb');gb.hidden=!gc;gb.textContent=gc;renderStage();
- const b=$('bb');b.hidden=S.boostUntil<=now();if(!b.hidden)b.textContent='2× '+tm(S.boostUntil-now());
+ const b=$('bb');const bt=goldenOn()?['★3× '+tm(S.goldenUntil-now())]:S.boostUntil>now()?['2× '+tm(S.boostUntil-now())]:shieldOn()?['Shield '+tm(S.shieldUntil-now())]:null;b.hidden=!bt;if(bt)b.textContent=bt[0];
 };
 
 const empties=()=>S.board.map((l,i)=>l?-1:i).filter(i=>i>=0);
 const place=l=>{const e=empties();if(!e.length)return -1;const i=e[Math.floor(Math.random()*e.length)];S.board[i]=l;return i};
-const gainXP=n=>{S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;const rc=unit()*2;addCoins(rc);S.energy+=10;toast(`Chef rank ${S.lvl}! +${fmt(rc)} coins, +10 energy`)}};
+const gainXP=n=>{S.xp+=n;while(S.xp>=need()){S.xp-=need();S.lvl++;const rc=unit()*2;addCoins(rc);toast(`Chef rank ${S.lvl}! +${fmt(rc)} coins`)}};
 
 /* ---------- Levels, daily goals and achievements ---------- */
 const rng=seed=>()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
@@ -331,66 +414,76 @@ const STAGES=[
  [{t:'bakes',n:5}],
  [{t:'merges',n:3}],
  [{t:'have',l:3,n:1}],
- [{t:'have',l:3,n:2},{t:'merges',n:8}],
- [{t:'have',l:4,n:1},{t:'chests',n:1}],
- [{t:'coins',n:300}],
- [{t:'have',l:4,n:2},{t:'coins',n:800}],
- [{t:'have',l:5,n:1},{t:'bakes',n:40}],
- [{t:'merges',n:40},{t:'have',l:4,n:2}],
- [{t:'have',l:5,n:2},{t:'coins',n:2500}]
+ [{t:'have',l:3,n:2}],
+ [{t:'have',l:4,n:1},{t:'merges',n:10}],
+ [{t:'have',l:5,n:1}],
+ [{t:'have',l:4,n:2},{t:'bakes',n:40}],
+ [{t:'have',l:5,n:1},{t:'coins',n:500}],
+ [{t:'have',l:4,n:2},{t:'merges',n:30}],
+ [{t:'have',l:5,n:2},{t:'chests',n:1}]
 ];
+const isBoss=n=>n%50===0;
+/* energy budget per level: slow, steady climb; boss and Abyss levels are heavier */
+const levelEnergy=n=>(n<=100?5+0.8*n**1.35:405*(n/100)**0.8)*(isBoss(n)?1.5:1)*(n>400?1.25:1);
 const stageDef=n=>{if(n<=STAGES.length)return STAGES[n-1];
- const r=rng(n*7919),k=n-STAGES.length,c=capFor(n-1),l=Math.max(3,c-(r()<.55?1:0)),q=[{t:'have',l,n:1+(r()<Math.min(.6,k/40)?1:0)+(k>40&&r()<.3?1:0)}];
- const pick=['merges','coins','coins','bakes','chests'][Math.floor(r()*5)];
- q.push(pick==='merges'?{t:'merges',n:30+k*5}:pick==='bakes'?{t:'bakes',n:40+k*5}:pick==='chests'?{t:'chests',n:1+Math.floor(k/10)}:{t:'coins',n:cv(l)*(4+Math.floor(k/5))});
- if(n%5===0)q.push({t:'have',l:Math.max(2,l-2),n:2+Math.floor(k/20)});
+ const r=rng(n*7919+13),c=capFor(n-1),ob=ovenBase(n),E=levelEnergy(n),cost=t=>2**(t-1-ob);
+ let t=Math.max(2+ob,Math.min(c,Math.floor(Math.log2(Math.max(2,E)))+1+ob));if(r()<.35&&t>3+ob)t--;
+ const k=Math.max(1,Math.min(4,Math.round(E/cost(t))));const q=[{t:'have',l:t,n:k,f:0}];
+ if(t>FLAV_T){const x=r();if(n>FUSION_LVL&&x<.3)q[0].f=5;else if(x<.75)q[0].f=1+Math.floor(r()*(n<60?2:n<150?3:4))}
+ const pick=['merges','coins','bakes','chests','clean'][Math.floor(r()*5)];
+ q.push(pick==='merges'||(pick==='clean'&&n<30)?{t:'merges',n:Math.min(800,20+n*2)}:pick==='bakes'?{t:'bakes',n:Math.min(900,25+n*2)}:pick==='chests'?{t:'chests',n:1+Math.floor(n/80)}:pick==='clean'?{t:'cleaned',n:1+Math.floor(n/90)}:{t:'coins',n:cv(t)*(3+Math.floor(n/40))});
+ if(isBoss(n))q.push({t:'have',l:Math.max(2+ob,t-1),n:2,f:0});
  return q};
-const reqIcon=q=>q.t==='have'?spr(q.l):q.t==='bakes'?spr(1):q.t==='merges'?I.merge:q.t==='chests'?I.chest:I.coin;
-const reqText=q=>({have:`Deliver ${q.n}× ${NAMES[q.l-1]||''}`,bakes:`Bake ${q.n} ingredients`,merges:`Merge ${q.n} times`,chests:`Open ${q.n} chest${q.n>1?'s':''}`,coins:`Earn ${fmt(q.n)} coins`,rate:`Reach ${fmt(q.n)} coins/s`})[q.t];
-const reqProg=(q,base)=>q.t==='have'?S.board.filter(x=>x===q.l).length:q.t==='rate'?rate():q.t==='coins'?S.stats.earned-(base.earned||0):(S.stats[q.t]||0)-(base[q.t]||0);
+const reqIcon=q=>q.t==='have'?`<span class="ri" ${q.f?`data-f="${q.f}"`:''}>${spr(q.l)}</span>`:q.t==='bakes'?spr(1):q.t==='merges'?I.merge:q.t==='chests'?I.chest:q.t==='cleaned'?I.spray:I.coin;
+const reqText=q=>({have:`Deliver ${q.n}× ${q.f?FLV[q.f].n+' ':''}${NAMES[q.l-1]||''}`,bakes:`Bake ${q.n} times`,merges:`Merge ${q.n} times`,chests:`Open ${q.n} chest${q.n>1?'s':''}`,coins:`Earn ${fmt(q.n)} coins`,cleaned:`Clean ${q.n} junk item${q.n>1?'s':''}`})[q.t];
+const fits=(q,v)=>v>0&&T(v)===q.l&&(!q.f||F(v)===q.f);
+const reqProg=(q,base)=>q.t==='have'?S.board.filter(v=>fits(q,v)).length:q.t==='coins'?S.stats.earned-(base.earned||0):(S.stats[q.t]||0)-(base[q.t]||0);
 const stageDone=()=>stageDef(S.stage.n).every(q=>reqProg(q,S.stage.base)>=q.n);
-const stageReward=n=>{const top=Math.max(3,...stageDef(n).filter(q=>q.t==='have').map(q=>q.l));return{c:cv(top)*(n%5===0?6:3),g:LEVEL_GEMS*(n%5===0?2:1),e:5}};
+const stageReward=n=>{const top=Math.max(3,...stageDef(n).filter(q=>q.t==='have').map(q=>q.l));return{c:cv(top)*(isBoss(n)?9:3),chest:n%10===0,sprays:isBoss(n)?3:0}};
 let builtStage=0;
 const renderStage=()=>{const n=S.stage.n,qs=stageDef(n),el=$('stage');
- if(builtStage!==n){builtStage=n;el.innerHTML=`<div class="sn">Level ${n}<small>Goal</small></div><div class="chips">${qs.map((q,i)=>`<span class="chip" id="sc${i}" title="${reqText(q)}">${reqIcon(q)}<span></span></span>`).join('')}</div><button class="btn" data-act="complete" id="sbtn">Complete</button>`}
+ if(builtStage!==n){builtStage=n;el.innerHTML=`<div class="sn">${isBoss(n)?'BOSS ':''}Level ${n}<small>${zoneName(n)}</small></div><div class="chips">${qs.map((q,i)=>`<span class="chip" id="sc${i}" title="${reqText(q)}">${reqIcon(q)}<span></span></span>`).join('')}</div><button class="btn" data-act="complete" id="sbtn">Complete</button>`}
  qs.forEach((q,i)=>{const p=reqProg(q,S.stage.base),c=$('sc'+i);if(!c)return;c.classList.toggle('done',p>=q.n);c.lastChild.textContent=q.t==='rate'?`${fmt(Math.min(p,q.n))}/${fmt(q.n)}/s`:`${fmt(Math.min(p,q.n))}/${fmt(q.n)}`});
- const d=stageDone();$('sbtn').disabled=!d;el.classList.toggle('ready',d);
+ const d=stageDone();$('sbtn').disabled=!d;el.classList.toggle('ready',d);el.classList.toggle('gold',goldenOn());el.classList.toggle('boss',isBoss(n));
  if(d&&!S.stage.told){S.stage.told=true;toast(`Level ${n} goal reached! Tap Complete`)}};
 const openStageInfo=()=>{const n=S.stage.n,qs=stageDef(n),rw=stageReward(n);
  open(`<h2>Level ${n}</h2><p>Complete every goal to finish this level.</p>${qs.map(q=>{const p=Math.min(reqProg(q,S.stage.base),q.n);return`<div class="req">${reqIcon(q)}<div class="t"><b>${reqText(q)}</b><div class="pbar"><i style="width:${p/q.n*100}%"></i></div></div><span class="tier">${fmt(p)}/${fmt(q.n)}</span></div>`}).join('')}
- <p>Reward: ${rw.g} gems, ${fmt(rw.c)} coins and ${rw.e} energy.${qs.some(q=>q.t==='have')?' Delivered snacks are taken from your board.':''}</p>
+ <p>Reward: ${fmt(rw.c)} coins${rw.chest?' + a free chest':''}${rw.sprays?` + ${rw.sprays} Cleaning Sprays`:''}.${qs.some(q=>q.t==='have')?' Delivered snacks are taken from your board.':''}${bakeFailP()?` Careful: at this level baking fails ${Math.round(bakeFailP()*100)}% and merging ${Math.round(mergeFailP()*100)}% of the time.`:''}</p>
  <div class="cta"><button class="btn" data-act="complete" ${stageDone()?'':'disabled'}>Complete level</button><button class="btn ghost2" data-act="close">Close</button></div>`)};
-const completeStage=()=>{if(!stageDone())return;const n=S.stage.n,rw=stageReward(n);
- stageDef(n).filter(q=>q.t==='have').forEach(q=>{let k=q.n;for(let i=CELLS-1;i>=0&&k>0;i--)if(S.board[i]===q.l){S.board[i]=0;k--}});
- const capBefore=cap();addCoins(rw.c);S.gems+=rw.g;S.energy+=rw.e;S.stats.stagesDone++;Snd.play('win');vib(60);S.stage={n:n+1,base:{...S.stats},told:false};const newCap=cap();renderColl();
- renderBoard();renderStage();hud();save();
- open(`<h2>Level ${n} complete!</h2><div class="big">${I.trophy}</div><p style="text-align:center;font-size:20px;color:var(--ink)"><b>+${rw.g} ${I.gem.replace('<svg','<svg style="width:20px;height:20px;vertical-align:-4px"')} · +${fmt(rw.c)} coins · +${rw.e} energy</b></p>${newCap>capBefore?`<div class="unlock">${spr(newCap)}<div><b>New recipe unlocked!</b><br>You can now merge into ${NAMES[newCap-1]}.</div></div>`:''}<p style="text-align:center">Next up, Level ${n+1}: ${stageDef(n+1).map(reqText).join(', ')}.</p><div class="cta"><button class="btn" data-act="close">Let's go</button></div>`)};
+const completeStage=()=>{if(!stageDone())return;const n=S.stage.n,rw=stageReward(n),zBefore=zoneOf(n).i;
+ stageDef(n).filter(q=>q.t==='have').forEach(q=>{let k=q.n;for(let i=CELLS-1;i>=0&&k>0;i--)if(fits(q,S.board[i])){S.board[i]=0;k--}});
+ const capBefore=cap();addCoins(rw.c);if(rw.chest)S.freeAt=0;S.sprays+=rw.sprays;S.stats.stagesDone++;Snd.play('win');vib(60);S.stage={n:n+1,base:{...S.stats},told:false};const newCap=cap();renderColl();
+ renderBoard();renderStage();hud();save();const zNew=zoneOf(n+1);
+ open(`<h2>${isBoss(n)?'Boss defeated!':`Level ${n} complete!`}</h2><div class="big">${I.trophy}</div><p style="text-align:center;font-size:20px;color:var(--ink)"><b>+${fmt(rw.c)} coins${rw.chest?' · free chest':''}${rw.sprays?` · ${rw.sprays} sprays`:''}</b></p>${newCap>capBefore?`<div class="unlock">${spr(newCap)}<div><b>New recipe unlocked!</b><br>You can now merge into ${NAMES[newCap-1]}.${newCap===FLAV_T?' From here on, snacks come in flavors: merge matching flavors!':''}</div></div>`:''}${zNew.i!==zBefore?`<div class="unlock">${zNew.i===16?I.skull:I.map}<div><b>New area: ${zoneName(n+1)}</b><br>${zNew.i===16?'The final 100 levels. Ovens burn, flour rots. Good luck, chef.':'A new part of the map opens up.'}</div></div>`:''}${n+1===FUSION_LVL+1?`<div class="unlock">${spr(8)}<div><b>Flavor Lab open!</b><br>Merging two different flavors now makes a Rainbow snack. Rainbow only merges with Rainbow.</div></div>`:''}<p style="text-align:center">Next up${isBoss(n+1)?', a BOSS level':''}: ${stageDef(n+1).map(reqText).join(', ')}.</p><div class="cta"><button class="btn" data-act="close">Let's go</button></div>`)};
 
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-const DPOOL=[{t:'bakes',n:30},{t:'merges',n:25},{t:'chests',n:2},{t:'ads',n:1},{t:'stagesDone',n:2},{t:'earned'}];
-const dText=g=>({bakes:`Bake ${g.n} ingredients`,merges:`Merge ${g.n} times`,chests:`Open ${g.n} chests`,ads:'Watch a reward video',stagesDone:`Complete ${g.n} levels`,earned:`Earn ${fmt(g.n)} coins`})[g.t];
+const DPOOL=[{t:'bakes',n:30},{t:'merges',n:25},{t:'chests',n:1},{t:'ads',n:1},{t:'cleaned',n:1},{t:'earned'}];
+const dText=g=>({bakes:`Bake ${g.n} times`,merges:`Merge ${g.n} times`,chests:`Open ${g.n} chest${g.n>1?'s':''}`,ads:'Watch a reward video',cleaned:`Clean ${g.n} junk item`,stagesDone:`Complete ${g.n} levels`,earned:`Earn ${fmt(g.n)} coins`})[g.t];
 const ensureDaily=()=>{const k=dayKey();if(S.daily&&S.daily.day===k)return;
  const y=dayKey(new Date(now()-864e5));S.stats.streak=S.stats.lastDay===y?S.stats.streak+1:1;S.stats.lastDay=k;
  const r=rng(+k.replace(/-/g,'')),pool=[...DPOOL],g=[];while(g.length<3)g.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
  S.daily={day:k,base:{...S.stats},bonus:false,goals:g.map(x=>({t:x.t,n:x.t==='earned'?Math.max(200,unit()*10):x.n,c:false}))}};
 const dProg=g=>(S.stats[g.t]||0)-(S.daily.base[g.t]||0);
 const ACH=[
- {k:'merges',n:'Master Merger',d:'Merge snacks',tiers:[10,100,1000,5000,25000]},
- {k:'bakes',n:'Busy Baker',d:'Bake ingredients',tiers:[25,250,2500,10000,50000]},
- {k:'stagesDone',n:'Level Climber',d:'Complete levels',tiers:[5,10,25,50,100]},
- {k:'best',n:'Recipe Collector',d:'Unlock recipes',tiers:[3,5,7,9,10]},
+ {k:'merges',n:'Master Merger',d:'Merge snacks',tiers:[10,100,1000,5000,25000,100000]},
+ {k:'bakes',n:'Busy Baker',d:'Bake',tiers:[25,250,2500,10000,50000,200000]},
+ {k:'stagesDone',n:'Level Climber',d:'Complete levels',tiers:[10,50,100,250,400,500]},
+ {k:'best',n:'Recipe Collector',d:'Unlock desserts',tiers:[5,7,9,11,13,16]},
+ {k:'fusions',n:'Flavor Scientist',d:'Make Rainbow snacks',tiers:[1,10,50,250]},
  {k:'goldens',n:'Golden Chef',d:'Bake the Golden Feast',tiers:[1,5,25,100]},
- {k:'earned',n:'Snack Tycoon',d:'Earn coins in total',tiers:[1e3,1e5,1e7,1e9,1e11]},
+ {k:'cleaned',n:'Clean Freak',d:'Clean junk',tiers:[5,25,100,500]},
+ {k:'lucky',n:'Lucky Chef',d:'Lucky merges',tiers:[1,10,50,200]},
+ {k:'earned',n:'Snack Tycoon',d:'Earn coins in total',tiers:[1e3,1e5,1e7,1e9,1e11,1e13]},
  {k:'chests',n:'Treasure Hunter',d:'Open chests',tiers:[3,25,100,500]},
- {k:'upgrades',n:'Factory Builder',d:'Buy upgrades',tiers:[3,10,20,32]},
- {k:'streak',n:'Regular',d:'Play days in a row',tiers:[3,7,14,30]}
+ {k:'upgrades',n:'Factory Builder',d:'Buy upgrades',tiers:[3,10,25,49]},
+ {k:'streak',n:'Regular',d:'Play days in a row',tiers:[3,7,14,30,100]}
 ];
 const achVal=a=>a.k==='best'?S.best:a.k==='upgrades'?S.up.oven+S.up.regen+S.up.pantry+S.up.income:S.stats[a.k]||0;
 const achCan=a=>{const t=S.ach[a.k]||0;return t<a.tiers.length&&achVal(a)>=a.tiers[t]};
 const claimable=()=>{ensureDaily();const d=S.daily.goals.filter(g=>!g.c&&dProg(g)>=g.n).length+(!S.daily.bonus&&S.daily.goals.every(g=>g.c)?1:0);return d+ACH.filter(achCan).length};
 let goalsTab='daily';
 const openGoals=t=>{goalsTab=t||goalsTab;ensureDaily();let body='';
- if(goalsTab==='daily'){body=S.daily.goals.map((g,i)=>{const p=Math.min(dProg(g),g.n),ok=p>=g.n;return`<div class="req">${reqIcon({t:g.t==='ads'?'coins':g.t==='stagesDone'?'merges':g.t,l:1})}<div class="t"><b>${dText(g)}</b><div class="pbar"><i style="width:${p/g.n*100}%"></i></div></div><button class="btn" data-act="dclaim" data-i="${i}" ${ok&&!g.c?'':'disabled'}>${g.c?'Done':I.coin+fmt(unit()*2)}</button></div>`}).join('')
+ if(goalsTab==='daily'){body=S.daily.goals.map((g,i)=>{const p=Math.min(dProg(g),g.n),ok=p>=g.n;return`<div class="req">${reqIcon({t:g.t==='ads'?'coins':g.t==='stagesDone'?'merges':g.t})}<div class="t"><b>${dText(g)}</b><div class="pbar"><i style="width:${p/g.n*100}%"></i></div></div><button class="btn" data-act="dclaim" data-i="${i}" ${ok&&!g.c?'':'disabled'}>${g.c?'Done':I.coin+fmt(unit()*2)}</button></div>`}).join('')
   +`<div class="req">${I.chest}<div class="t"><b>Finish all 3 goals</b><small class="tier">Bonus: ${fmt(unit()*6)} coins + free chest</small></div><button class="btn" data-act="dbonus" ${S.daily.goals.every(g=>g.c)&&!S.daily.bonus?'':'disabled'}>${S.daily.bonus?'Done':'Claim'}</button></div>`
   +`<p>New goals every day. Current streak: ${S.stats.streak} day${S.stats.streak===1?'':'s'}.</p>`}
  else body=ACH.map(a=>{const t=S.ach[a.k]||0,max=t>=a.tiers.length,goal=a.tiers[Math.min(t,a.tiers.length-1)],v=Math.min(achVal(a),goal);
@@ -421,19 +514,28 @@ document.addEventListener('visibilitychange',()=>{if(Snd.ctx){if(document.hidden
 
 /* ---------- Screens: start, map, game ---------- */
 let screen='sStart';
-const ZONES=['Flour Mill','Bread Bakery','Sandwich Shop','Burger Bar','Pizzeria','Donut Den','Cupcake Café','Cake Palace','Golden Kitchen'];
-const ZCOL=['#ffe7c2','#ffcf8f','#cdeeb7','#ffc2b3','#ffe48a','#ffc9e3','#c9e4ff','#e7d1ff','#fff09a'];
+const ZL=[['Flour Mill','#ffe7c2',1],['Bread Bakery','#ffcf8f',3],['Sandwich Shop','#cdeeb7',4],['Burger Bar','#ffc2b3',5],['Pizzeria','#ffe48a',6],['Donut Den','#ffc9e3',7],['Cupcake Café','#c9e4ff',8],['Ice Cream Parlor','#d6f5ff',9],['Pie Orchard','#ffd9b0',10],['Cake Palace','#e7d1ff',11],
+ ['Macaron Gardens','#ffd6ea',12],['Chocolate River','#e2c09a',13],['Wedding Hall','#f4f0ff',14],['Royal Kitchen','#ffe9a8',15],['Candy Mountains','#ffc7f0',8],['Frozen Pantry','#cfe8ff',9],['The Burnt Abyss','#2a0d12',0]];
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const zoneOf=n=>{if(n<=100){const k=Math.floor((n-1)/10);return{i:k,from:k*10+1,to:k*10+10}}if(n<=400){const k=Math.floor((n-101)/50);return{i:10+k,from:101+k*50,to:150+k*50}}if(n<=500)return{i:16,from:401,to:500};const k=Math.floor((n-501)/50);return{i:17+k,from:501+k*50,to:550+k*50}};
+const zoneInfo=z=>z.i<17?{name:ZL[z.i][0],col:ZL[z.i][1],deco:ZL[z.i][2],dark:z.i===16}:{name:'Endless Oven '+ROMAN[(z.i-17)%10]+(z.i-17>=10?'+':''),col:'#1d1030',deco:16,dark:true};
+const zoneName=n=>zoneInfo(zoneOf(n)).name;
+
 const show=s=>{screen=s;['sStart','sMap','sGame'].forEach(id=>{$(id).hidden=id!==s});
  if(s==='sStart'){renderAcct()}if(s==='sStart')$('startLvl').textContent=S.stats.stagesDone?`Level ${S.stage.n} · Chef rank ${S.lvl}`:'Ready to bake?';
- if(s==='sMap')renderMap();if(s==='sGame'){builtStage=0;renderColl();hud();setTimeout(showHand,350)}else hideHand();scrollTo(0,0);if(s!=='sStart'&&checkLogin())openLogin()};
-const renderMap=()=>{const cur=S.stage.n,N=Math.max(20,Math.ceil((cur+8)/10)*10),RH=96,c=$('mapc'),W=c.clientWidth||360,H=N*RH+30;
- const pos=i=>({x:W*(.5+.3*Math.sin(i*.85)),y:(N-i)*RH+70});
- let bands='';const Z=N/10;for(let z=0;z<Z;z++){const top=z===Z-1?0:pos(z*10+10).y-RH/2,bot=z===0?H:pos(z*10+1).y+RH/2,zi=z%ZONES.length;bands+=`<div class="band" style="top:${top}px;height:${bot-top}px;--zc:${ZCOL[zi]}"><span class="zone" style="${pos(z*10+1).x>W/2?'left':'right'}:10px">${spr(Math.min(10,zi+1))}${ZONES[zi]}${z>=ZONES.length?' '+(Math.floor(z/ZONES.length)+1):''}</span></div>`}
- let d='';for(let i=1;i<N;i++){const a=pos(i),b=pos(i+1),my=(a.y+b.y)/2;d+=(i===1?`M${a.x} ${a.y}`:'')+` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`}
- let nodes='';for(let i=1;i<=N;i++){const p=pos(i),st=i<cur?'done':i===cur?'cur':'lock';nodes+=`<button class="node ${st}" style="left:${p.x}px;top:${p.y}px" data-act="node" data-n="${i}" aria-label="Level ${i}">${st==='done'?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':i}${i%5===0?'<i class="star">★</i>':''}</button>`}
- c.style.height=H+'px';c.innerHTML=bands+`<svg class="road" width="${W}" height="${H}"><path d="${d}" class="r1"/><path d="${d}" class="r2"/></svg>`+nodes;
- $('mPlay').textContent=`Play Level ${cur}`;$('mCoins').innerHTML=`${I.coin}${fmt(S.coins)} ${I.gem}${fmt(S.gems)}`;
+ if(s==='sMap')renderMap();if(s==='sGame'){builtStage=0;renderColl();hud();requestAnimationFrame(fitBoard);setTimeout(showHand,350)}else hideHand();scrollTo(0,0);if(s!=='sStart'&&checkLogin())openLogin()};
+const renderMap=()=>{const cur=S.stage.n,N=Math.max(500,Math.ceil((cur+20)/50)*50),RH=92,c=$('mapc'),W=c.clientWidth||360,H=N*RH+40;
+ const pos=i=>({x:W*(.5+.3*Math.sin(i*.85)),y:(N-i)*RH+60});
+ let bands='',deco='';for(let z=zoneOf(1);z.from<=N;z=zoneOf(z.to+1)){const zi=zoneInfo(z),top=z.to>=N?0:pos(z.to).y-RH/2,bot=z.from===1?H:pos(z.from).y+RH/2;
+  bands+=`<div class="band${zi.dark?' dark':''}" style="top:${top}px;height:${bot-top}px;--zc:${zi.col}"><span class="zone${zi.dark?' dark':''}" style="${pos(z.from).x>W/2?'left':'right'}:10px">${zi.dark?I.skull:spr(zi.deco)}${zi.name} · ${z.from}–${z.to}</span></div>`;
+  for(let i=z.from+2;i<=Math.min(z.to,N);i+=4){const p=pos(i),side=p.x>W/2?.16:.84,jx=((i*37)%11-5)/100;deco+=zi.dark?`<div class="deco sk" style="left:${W*(side+jx)}px;top:${p.y}px">${i%8<4?I.skull:I.flame}</div>`:`<div class="deco" style="left:${W*(side+jx)}px;top:${p.y}px">${spr(zi.deco)}</div>`}}
+ let d='',da='';for(let i=1;i<N;i++){const a=pos(i),b=pos(i+1),my=(a.y+b.y)/2,seg=` C${a.x} ${my} ${b.x} ${my} ${b.x} ${b.y}`;if(i<400)d+=(i===1?`M${a.x} ${a.y}`:'')+seg;else da+=(i===400?`M${a.x} ${a.y}`:'')+seg}
+ let nodes='';for(let i=1;i<=N;i++){const p=pos(i),st=i<cur?'done':i===cur?'cur':'lock',ab=i>400,bs=isBoss(i);
+  nodes+=`<button class="node ${st}${ab?' ab':''}${bs?' bossn':''}" style="left:${p.x}px;top:${p.y}px" data-act="node" data-n="${i}" aria-label="Level ${i}">${st==='done'?'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>':i}${bs?`<i class="boss">${i>=400?I.skull:I.crown}</i>`:i%10===0?'<i class="star">★</i>':''}</button>`}
+ c.style.height=H+'px';c.innerHTML=bands+deco+`<svg class="road" width="${W}" height="${H}"><path d="${d}" class="r1"/><path d="${d}" class="r2"/><path d="${da}" class="r1a"/><path d="${da}" class="r2a"/></svg>`+nodes;
+ $('mPlay').textContent=`Play Level ${cur}`;$('mTitle').textContent=zoneName(cur);$('mCoins').innerHTML=`${I.coin}${fmt(S.coins)} ${I.gem}${fmt(S.gems)}`;
  const sc=$('mScroll');sc.scrollTop=pos(cur).y-sc.clientHeight*.6};
+
 addEventListener('resize',()=>{if(screen==='sMap')renderMap()});
 
 const acctRow=()=>signedIn()?`<div class="row">${I.cloud.replace('<svg','<svg style="width:34px;height:34px;flex:none"')}<div class="t"><b>${svcName(A.mode)}</b><small>Signed in as ${A.name.replace(/[<>&"]/g,'')}. Last cloud save: ${A.lastCloud?new Date(A.lastCloud).toLocaleTimeString():'not yet'}</small></div><button class="btn" data-act="cloudNow">Save now</button></div>`
@@ -443,18 +545,18 @@ const openOptions=()=>{const tog=(k,l,d)=>`<div class="row"><div class="t"><b>${
 ${premium()?tog2():''}
  <div class="row"><div class="t"><b>Restore purchases</b><small>Get back gems packs and Remove ads</small></div><button class="btn" data-act="restore">Restore</button></div>
  <div class="row"><div class="t"><b>Reset progress</b><small>Start again from Level 1. Bought gems are lost too, and your cloud save is overwritten.</small></div><button class="btn ghost2" data-act="reset">${resetArm?'Tap again to erase':'Reset'}</button></div>
- <p>Snack Factory v1.1</p><div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
+ <p>Snack Factory v1.2${NATIVE?'':' · Test build: ads and purchases are simulated'}</p><div class="cta"><button class="btn" data-act="close">Close</button></div>`)};
 
 
 /* ---------- Daily login calendar ---------- */
-const LOGIN=[{t:'coins',m:3},{t:'energy',n:10},{t:'coins',m:5},{t:'energy',n:20},{t:'coins',m:8},{t:'energy',n:30},{t:'gems',n:30}];
+const LOGIN=[{t:'coins',m:3},{t:'energy',n:10},{t:'coins',m:5},{t:'energy',n:15},{t:'coins',m:8},{t:'energy',n:20},{t:'sprays',n:3}];
 const checkLogin=()=>{const k=dayKey();if(S.login.claimed===k)return false;if(S.login.last!==k){const y=dayKey(new Date(now()-864e5));S.login.idx=S.login.last===y?(S.login.idx+1)%7:0;S.login.last=k}return true};
 const lAmt=r=>r.t==='coins'?unit()*r.m:r.n;
-const openLogin=()=>{const i=S.login.idx;open(`<h2>Daily reward</h2><p>Come back every day: day 7 gives gems! Miss a day and you start again at day 1.</p><div class="cal">${LOGIN.map((r,j)=>`<div class="day ${j<i?'got':j===i?'today':''}"><small>Day ${j+1}</small>${r.t==='coins'?I.coin:r.t==='energy'?I.bolt:I.gem}<b>${fmt(lAmt(r))}</b></div>`).join('')}</div><div class="cta"><button class="btn" data-act="login">Claim day ${i+1}</button></div>`)};
+const openLogin=()=>{const i=S.login.idx;open(`<h2>Daily reward</h2><p>Come back every day. Miss a day and you start again at day 1.</p><div class="cal">${LOGIN.map((r,j)=>`<div class="day ${j<i?'got':j===i?'today':''}"><small>Day ${j+1}</small>${r.t==='coins'?I.coin:r.t==='energy'?I.bolt:I.spray}<b>${fmt(lAmt(r))}</b></div>`).join('')}</div><div class="cta"><button class="btn" data-act="login">Claim day ${i+1}</button></div>`)};
 /* ---------- Tutorial hand ---------- */
 let handEl=null;
 const hideHand=()=>{if(handEl){handEl.remove();handEl=null}};
-const showHand=()=>{hideHand();if(S.stats.merges>0||screen!=='sGame'||reduced)return;const seen={};let pr=null;S.board.forEach((l,i)=>{if(!l||pr)return;if(seen[l]!==undefined)pr=[seen[l],i];else seen[l]=i});if(!pr)return;
+const showHand=()=>{hideHand();if(S.stats.merges>0||screen!=='sGame'||reduced)return;let pr=null;for(let i=0;i<CELLS&&!pr;i++)for(let j=i+1;j<CELLS;j++)if(mergeRes(S.board[i],S.board[j])>0){pr=[i,j];break}if(!pr)return;
  const a=cells[pr[0]].getBoundingClientRect(),b=cells[pr[1]].getBoundingClientRect(),A=`translate(${a.left+a.width/2}px,${a.top+a.height/2}px)`,B=`translate(${b.left+b.width/2}px,${b.top+b.height/2}px)`;
  handEl=document.createElement('div');handEl.className='hand';document.body.appendChild(handEl);
  handEl.animate([{transform:A+' scale(1.2)',opacity:0},{transform:A+' scale(.9)',opacity:1,offset:.15},{transform:B+' scale(.9)',opacity:1,offset:.75},{transform:B+' scale(1.2)',opacity:0}],{duration:1900,iterations:Infinity});
@@ -486,14 +588,14 @@ const Cloud={busy:false,
   this.busy=false},
  async afterSignIn(){let snap=null;try{snap=await this.load()}catch(e){}
   let c=null;if(snap&&snap.data){try{c=JSON.parse(snap.data)}catch(e){}}
-  if(c&&c.stage&&c.board&&(c.stage.n!==S.stage.n||c.lvl!==S.lvl||Math.round(c.coins)!==Math.round(S.coins))){pendingCloud=c;
+  if(c&&c.ver===3&&c.stage&&c.board&&(c.stage.n!==S.stage.n||c.lvl!==S.lvl||Math.round(c.coins)!==Math.round(S.coins))){pendingCloud=c;
    open(`<h2>Cloud save found</h2><p>Your ${svcName(A.mode)} account already has progress. Which one do you want to keep?</p>
    <div class="req">${I.cloud}<div class="t"><b>Cloud save</b><small class="tier">Level ${c.stage.n} · Chef rank ${c.lvl} · saved ${new Date(snap.modifiedAt||c.seen||now()).toLocaleString()}</small></div><button class="btn" data-act="cloudLoad">Load</button></div>
    <div class="req">${I.phone}<div class="t"><b>This device</b><small class="tier">Level ${S.stage.n} · Chef rank ${S.lvl}</small></div><button class="btn" data-act="cloudKeep">Keep</button></div>
    <p>The one you don't pick is replaced.</p>`);return}
   toast(`Signed in as ${A.name}. Cloud save is on`);renderAcct();this.save(true)}
 };
-const loadState=r=>{const s=Object.assign(DEF(),r);s.stats=Object.assign(DEF().stats,s.stats);s.opt=Object.assign(DEF().opt,s.opt);s.up=Object.assign(DEF().up,s.up);s.login=Object.assign(DEF().login,s.login||{});return s};
+const loadState=r=>{if(!r||r.ver!==3)return DEF();const s=Object.assign(DEF(),r);s.stats=Object.assign(DEF().stats,s.stats);s.opt=Object.assign(DEF().opt,s.opt);s.up=Object.assign(DEF().up,s.up);s.login=Object.assign(DEF().login,s.login||{});return s};
 const applyCloud=()=>{if(!pendingCloud)return;S=loadState(pendingCloud);pendingCloud=null;prev.fill(-1);builtStage=0;renderBoard();renderColl();hud();save();show(screen);toast('Cloud save loaded');renderAcct()};
 const renderAcct=()=>{const el=$('acctLine');if(!el)return;
  el.innerHTML=signedIn()?`${I.cloud}<span>Signed in as <b>${A.name.replace(/[<>&"]/g,'')}</b> · cloud save on</span>`:A.mode==='guest'?`${I.phone}<span>Guest · saved on this device only</span><button class="link" data-act="acct">Sign in</button>`:''};
@@ -506,25 +608,44 @@ const openGuestWarn=()=>{guestOk=false;open(`<h2>Playing as guest</h2><div class
  <div class="cta"><button class="btn" data-act="guestGo" id="guestGo" disabled>Play as guest</button><button class="btn ghost2" data-act="acct">Back</button></div>`)};
 
 const bake=()=>{tickEnergy();if(S.energy<1){Snd.play('err');openShop('boosts');toast('Out of energy!');return}
- const l=Math.random()<S.up.oven*.08?2:1,i=place(l);if(i<0){Snd.play('err');toast('Board full: merge some snacks!');return}
- if(S.energy>=maxE())S.eT=now();S.energy--;S.stats.bakes++;Snd.play('pop');renderBoard();if(!S.stats.merges&&!handEl)setTimeout(showHand,300);pop(cells[i].firstChild);hud();save()};
+ const ob=ovenBase(S.stage.n),up=Math.random()<Math.min(.7,S.up.oven*.07)?1:0;let v=Math.min(cap(),1+ob+up),i=place(v);if(i<0){Snd.play('err');toast('Board full: merge, deliver or throw something away!');return}
+ if(S.energy>=maxE())S.eT=now();S.energy--;S.stats.bakes++;
+ if(Math.random()<bakeFailP()){v=Math.random()<.5?-1:-2;S.board[i]=v;S.stats.fails++;Snd.play('err');vib(40);floatAt(cells[i],v===-1?'Burnt!':'Moldy!')}else Snd.play('pop');
+ renderBoard();if(!S.stats.merges&&!handEl)setTimeout(showHand,300);pop(cells[i].firstChild);hud();save()};
+/* throw away: junk costs a Cleaning Spray or 5 energy, good snacks are sold for a few coins */
+const trashItem=i=>{const v=S.board[i];if(!v)return;
+ if(v<0){if(S.sprays>0){S.sprays--;toast(`Cleaned with a spray (${S.sprays} left)`)}else{tickEnergy();if(S.energy<CLEAN_E){Snd.play('err');toast(`Cleaning costs ${CLEAN_E} energy (or a Cleaning Spray)`);renderBoard();return}if(S.energy>=maxE())S.eT=now();S.energy-=CLEAN_E;toast(`Cleaned: -${CLEAN_E} energy`)}
+  S.stats.cleaned++;S.board[i]=0;Snd.play('pop');vib(20)}
+ else{const c=Math.max(1,Math.round(cv(T(v))*.3));S.board[i]=0;addCoins(c);Snd.play('coin');toast(`Sold ${itemName(v)} for ${fmt(c)} coins`)}
+ prev[i]=-99;renderBoard();hud();save()};
+const doMerge=(a,b,res,auto)=>{const la=S.board[a];
+ if(Math.random()<mergeFailP()){S.board[a]=0;S.board[b]=-3;S.stats.fails++;renderBoard();Snd.play('err');vib(50);floatAt(cells[b],'Merge failed!');if(!auto)toast('The merge failed and made a mess. Drag it off the board to clean it.');return}
+ let r=res,lucky=false;if(T(r)<MAXT&&T(r)+1<=cap()&&Math.random()<.03){const nt=T(r)+1;r=nt<FLAV_T?nt:mk(nt,F(r)||1+Math.floor(Math.random()*flavorCount()));lucky=true;S.stats.lucky++}
+ const t0=now();if(!auto){S.combo=t0-S.lastMerge<2500?Math.min(S.combo+1,11):1;S.lastMerge=t0}
+ S.board[b]=r;S.board[a]=0;S.stats.merges++;if(F(r)===5&&F(la)!==5)S.stats.fusions++;if(T(r)===MAXT)S.stats.goldens++;Snd.play('merge',T(r));vib(18);gainXP(T(la));
+ const cm=auto?1:1+.1*(S.combo-1),bonus=Math.round(cv(T(r))*mult()*cm);addCoins(bonus);renderBoard();pop(cells[b].firstChild);
+ floatAt(cells[b],(lucky?'LUCKY! ':'')+(auto?'auto ':'')+'+'+fmt(bonus)+(!auto&&S.combo>1?` · combo ×${cm.toFixed(1)}`:''));
+ if(lucky)toast('Lucky merge! You skipped a tier');else if(!auto&&(S.combo===5||S.combo===10))toast(S.combo===10?'MEGA COMBO! ×1.9 coins':'Combo ×1.4! Keep merging fast');
+ if(T(r)>S.best){S.best=T(r);const nc=cv(T(r))*5;addCoins(nc);renderColl();toast(`New dessert: ${NAMES[T(r)-1]}! +${fmt(nc)} coins`)}};
+const drop=(a,b)=>{if(a===b)return;const la=S.board[a],lb=S.board[b],res=mergeRes(la,lb);
+ if(res>0)doMerge(a,b,res,false);
+ else if(res===-7){Snd.play('err');toast(`${NAMES[T(la)]} unlocks at Level ${UNL[T(la)+1]+1}`);renderBoard();return}
+ else if(res===-8){Snd.play('err');toast(`Flavors must match! Mixing flavors unlocks at Level ${FUSION_LVL+1}`);renderBoard();return}
+ else if(res===-9){Snd.play('err');toast('Rainbow snacks only merge with Rainbow snacks');renderBoard();return}
+ else{S.board[b]=la;S.board[a]=lb;prev[a]=prev[b]=-99;renderBoard()}hud();save()};
 
-const drop=(a,b)=>{if(a===b)return;const la=S.board[a],lb=S.board[b];
- if(la===lb&&la<10&&la+1>cap()){Snd.play('err');toast(`${NAMES[la]} unlocks at Level ${UNL[la+1]+1}`);renderBoard();return}
- if(la===lb&&la<10){const t0=now();S.combo=t0-S.lastMerge<2500?Math.min(S.combo+1,11):1;S.lastMerge=t0;S.board[b]=la+1;S.board[a]=0;S.stats.merges++;if(la+1===10)S.stats.goldens++;Snd.play('merge',la+1);vib(18);gainXP(la);const cm=1+.1*(S.combo-1),bonus=Math.round(cv(la+1)*mult()*cm);addCoins(bonus);renderBoard();pop(cells[b].firstChild);floatAt(cells[b],'+'+fmt(bonus)+(S.combo>1?` · combo ×${cm.toFixed(1)}`:''));if(S.combo===5||S.combo===10)toast(S.combo===10?'MEGA COMBO! ×1.9 coins':'Combo ×1.4! Keep merging fast');
-  if(la+1>S.best){S.best=la+1;const nc=cv(la+1)*5;addCoins(nc);renderColl();toast(`New recipe: ${NAMES[la]}! +${fmt(nc)} coins`)}}
- else{S.board[b]=la;S.board[a]=lb;renderBoard()}hud();save()};
-
-let drag=null;
+let drag=null;const trashEl=$('trash');
 board.addEventListener('pointerdown',e=>{hideHand();const c=e.target.closest('.cell');if(!c)return;const i=+c.dataset.i;if(!S.board[i])return;e.preventDefault();drag={from:i,x:e.clientX,y:e.clientY,moved:false,g:null}});
 addEventListener('pointermove',e=>{if(!drag)return;
  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)>6){drag.moved=true;const l=S.board[drag.from],w=cells[drag.from].clientWidth;
-  drag.g=document.createElement('div');drag.g.className='ghost';drag.g.style.width=drag.g.style.height=w+'px';drag.g.innerHTML=spr(l);document.body.appendChild(drag.g);
-  cells[drag.from].classList.add('lift');S.board.forEach((x,i)=>{if(x===l&&i!==drag.from&&l<cap())cells[i].classList.add('hint')})}
- if(drag.moved){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px'}});
-const endDrag=e=>{if(!drag)return;const d=drag;drag=null;cells.forEach(c=>c.classList.remove('hint','lift'));
- if(d.moved){d.g.remove();const t=e&&document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest('.cell');if(c)drop(d.from,+c.dataset.i)}
- else{const l=S.board[d.from];toast(l<10?`Merge two ${NAMES[l-1]} for ${fmt(Math.round(cv(l+1)*mult()))} coins`:`${NAMES[l-1]}: the best snack! Use it for level goals`)}};
+  drag.g=document.createElement('div');drag.g.className='ghost';drag.g.style.width=drag.g.style.height=w+'px';drag.g.innerHTML=itemHtml(l);document.body.appendChild(drag.g);
+  trashEl.innerHTML=`${I.trash}<span>${l<0?(S.sprays?'Clean with a spray':`Clean · ${CLEAN_E} energy`):'Sell for '+fmt(Math.max(1,Math.round(cv(T(l))*.3)))+' coins'}</span>`;trashEl.hidden=false;
+  cells[drag.from].classList.add('lift');S.board.forEach((x,i)=>{if(i!==drag.from&&mergeRes(l,x)>0)cells[i].classList.add('hint')})}
+ if(drag.moved){drag.g.style.left=e.clientX+'px';drag.g.style.top=e.clientY+'px';const r=trashEl.getBoundingClientRect();trashEl.classList.toggle('over',e.clientX>r.left&&e.clientX<r.right&&e.clientY>r.top-10&&e.clientY<r.bottom+10)}});
+const endDrag=e=>{if(!drag)return;const d=drag;drag=null;cells.forEach(c=>c.classList.remove('hint','lift'));const overTrash=trashEl.classList.contains('over');trashEl.hidden=true;trashEl.classList.remove('over');
+ if(d.moved){d.g.remove();if(!e)return;const t=document.elementFromPoint(e.clientX,e.clientY);const c=t&&t.closest('.cell');
+  if(overTrash)trashItem(d.from);else if(c)drop(d.from,+c.dataset.i);else if(S.board[d.from]<0&&!(t&&t.closest('#board')))trashItem(d.from)}
+ else{const l=S.board[d.from];toast(l<0?`${itemName(l)}: drag it off the board to clean it (${CLEAN_E} energy or a spray)`:T(l)<MAXT?`${itemName(l)}: merge two of the same for ${fmt(Math.round(cv(T(l)+1)*mult()))} coins`:`${itemName(l)}: the ultimate dessert! Use it for level goals`)}};
 addEventListener('pointerup',endDrag);addEventListener('pointercancel',()=>endDrag(null));
 
 const ov=$('ov'),box=$('box');
@@ -536,14 +657,16 @@ const upCost=u=>Math.round(u.b*u.g**S.up[u.k]);
 let shopTab='upgrades',resetArm=false;
 const tog2=()=>`<div class="row"><div class="t"><b>Auto-merger</b><small>Merges one pair every few seconds. Keeps snacks your level needs.</small></div><button class="tog" data-act="automerge" aria-pressed="${S.autoMerge}" aria-label="Auto-merger"><i></i></button></div>`;
 const openShop=t=>{shopTab=t||shopTab;const T=shopTab;let body='';
- if(T==='upgrades')body=UP.map(u=>{const lv=S.up[u.k],mx=lv>=8;return`<div class="row"><div class="t"><b>${u.n} · Lv ${lv}</b><small>${u.d}</small></div><button class="btn" data-act="up" data-k="${u.k}" ${mx||S.coins<upCost(u)?'disabled':''}>${mx?'Max':I.coin+fmt(upCost(u))}</button></div>`}).join('');
+ if(T==='upgrades')body=UP.map(u=>{const lv=S.up[u.k],mx=lv>=u.mx;return`<div class="row"><div class="t"><b>${u.n} · Lv ${lv}</b><small>${u.d}</small></div><button class="btn" data-act="up" data-k="${u.k}" ${mx||S.coins<upCost(u)?'disabled':''}>${mx?'Max':I.coin+fmt(upCost(u))}</button></div>`}).join('');
  if(T==='boosts')body=`<div class="row"><div class="t"><b>Refill energy</b><small>Skip the wait: +25 energy now</small></div><button class="btn" data-act="egem" ${S.gems<30?'disabled':''}>${I.gem}30</button></div>
-  <div class="row"><div class="t"><b>Free energy</b><small>Watch a short ad: +10 energy</small></div><button class="btn ad" data-act="ead">Watch ad</button></div>
+  <div class="row"><div class="t"><b>Free energy</b><small>Watch a short ad: +10 energy · ${adsLeft()} ads left today</small></div><button class="btn ad" data-act="ead" ${adsLeft()?'':'disabled'}>Watch ad</button></div>
+  <div class="row">${I.spray.replace('<svg','<svg style="width:34px;height:34px;flex:none"')}<div class="t"><b>Cleaning Sprays · you have ${S.sprays}</b><small>Remove burnt, moldy or failed items for free</small></div><button class="btn" data-act="spgem" ${S.gems<40?'disabled':''}>3 for ${I.gem}40</button></div>
+  <div class="row">${I.shield.replace('<svg','<svg style="width:34px;height:34px;flex:none"')}<div class="t"><b>Fail Shield · 30 min</b><small>Nothing burns and no merge fails</small></div><button class="btn" data-act="shgem" ${S.gems<40?'disabled':''}>${I.gem}40</button></div>
   <div class="row"><div class="t"><b>Double coins · 30 min</b><small>Every merge earns 2× coins</small></div><button class="btn" data-act="dgem" ${S.gems<50?'disabled':''}>${I.gem}50</button></div>
-  <div class="row"><div class="t"><b>Double coins · 10 min</b><small>Watch a short ad</small></div><button class="btn ad" data-act="dad">Watch ad</button></div>
+  <div class="row"><div class="t"><b>Double coins · 10 min</b><small>Watch a short ad</small></div><button class="btn ad" data-act="dad" ${adsLeft()?'':'disabled'}>Watch ad</button></div>
   <div class="row"><div class="t"><b>Skip chest timer</b><small>Free chest ready right now</small></div><button class="btn" data-act="skip" ${S.gems<40||now()>=S.freeAt?'disabled':''}>${I.gem}40</button></div>`;
  if(T==='coins')body=`<p>Coin packs grow with your progress.</p>`+COINPACKS_GEM.map(c=>`<div class="row">${I.coin.replace('<svg','<svg style="width:34px;height:34px"')}<div class="t"><b>${fmt(unit()*c.m)} coins</b><small>${c.tag||'Quick top-up'}</small></div><button class="btn" data-act="cbuyg" data-g="${c.g}" ${S.gems<c.g?'disabled':''}>${I.gem}${c.g}</button></div>`).join('')+COINPACKS_EUR.map(c=>`<div class="row">${I.coin.replace('<svg','<svg style="width:34px;height:34px"')}<div class="t"><b>${fmt(unit()*c.m)} coins</b><small>${c.tag||'Coin bag'}</small></div><button class="btn" data-act="cbuye" data-id="${c.id}">${Monet.price(c.id,c.p)}</button></div>`).join('')+(NATIVE?'':`<p>Test mode: no real payment.</p>`);
- if(T==='vip')body=`<div class="vip">${I.crown}<h3>Snack Factory Premium</h3><ul><li><b>Auto-merger</b> merges snacks for you</li><li><b>Auto-chef</b> earns coins, even while you're away (up to 8 hours)</li><li><b>No pop-up ads</b></li><li><b>+10 max energy</b></li><li><b>Free chest every 2 hours</b> instead of 4</li><li><b>+20 gems</b> with every daily reward</li></ul>${premium()?`<p><b>Active</b> · renews ${new Date(S.premiumUntil).toLocaleDateString()}</p>${tog2()}`:`<button class="btn big2" data-act="sub">Go Premium · ${Monet.price('premium_monthly',PREMIUM_PRICE)}/month</button>`}<small>Renews monthly until you cancel. Cancel anytime in ${NATIVE&&window.Capacitor.getPlatform()==='ios'?'App Store':'Google Play'} subscriptions.</small></div>`+(NATIVE?'':`<p>Test mode: no real payment.</p>`);
+ if(T==='vip')body=`<div class="vip">${I.crown}<h3>Snack Factory Premium</h3><ul><li><b>Auto-merger</b> merges snacks for you</li><li><b>Auto-chef</b> earns coins, even while you're away (up to 8 hours)</li><li><b>No pop-up ads</b></li><li><b>Half the chance</b> of burnt bakes and failed merges</li><li><b>+10 max energy</b></li><li><b>Free chest every 2 hours</b> instead of 4</li><li><b>+20 gems and 2 Cleaning Sprays</b> with every daily reward</li></ul>${premium()?`<p><b>Active</b> · renews ${new Date(S.premiumUntil).toLocaleDateString()}</p>${tog2()}`:`<button class="btn big2" data-act="sub">Go Premium · ${Monet.price('premium_monthly',PREMIUM_PRICE)}/month</button>`}<small>Renews monthly until you cancel. Cancel anytime in ${NATIVE&&window.Capacitor.getPlatform()==='ios'?'App Store':'Google Play'} subscriptions.</small></div>`+(NATIVE?'':`<p>Test mode: no real payment.</p>`);
  if(T==='gems')body=(S.starter||S.stats.stagesDone<3?'':`<div class="offer"><div class="t"><b>Starter Pack · one time only</b><small>500 gems + 50 energy + Better Oven Lv+1</small></div><button class="btn" data-act="starter">${Monet.price('starter_pack','€1.99')}</button></div>`)+GEMPACKS.map(p=>`<div class="row">${I.gem.replace('<svg','<svg style="width:34px;height:34px"')}<div class="t"><b>${p.g} gems</b><small>${p.tag||'Handful of gems'}</small></div><button class="btn" data-act="buy" data-g="${p.g}">${Monet.price('gems_'+p.g,p.p)}</button></div>`).join('')
   +`<div class="cta"><button class="btn ghost2" data-act="restore">Restore purchases</button></div>`
   +(NATIVE?'':`<p>Test mode: no real payment. In the app this opens Google Play or App Store checkout.</p>`);
@@ -557,19 +680,21 @@ const openChest=()=>{const ready=now()>=S.freeAt;
  <div class="cta"><button class="btn ghost2" data-act="close">Close</button></div>`)};
 
 const roll=()=>{let r=Math.random()*100;for(const x of LOOT){if((r-=x.p)<0)return x}return LOOT[0]};
-const lootL=x=>Math.max(2,cap()-x.d);
+const lootL=x=>Math.max(2+ovenBase(S.stage.n),cap()-x.d);
 const grant=x=>{let t,art=I.chest;
  if(x.t==='coins'){const c=unit()*4;addCoins(c);t=`+${fmt(c)} coins`;art=I.coin}
  if(x.t==='energy'){S.energy+=15;t='+15 energy';art=I.bolt}
+ if(x.t==='spray'){S.sprays+=2;t='+2 Cleaning Sprays';art=I.spray}
  if(x.t==='boost'){boost(15*60e3);t='2× coins for 15 minutes';art=I.rocket}
- if(x.t==='upgrade'){const open_=UP.filter(u=>S.up[u.k]<8);if(open_.length){const u=open_[Math.floor(Math.random()*open_.length)];S.up[u.k]++;t=`${u.n} upgraded to Lv ${S.up[u.k]}!`;art=I.gear}else{const c=unit()*20;addCoins(c);t=`+${fmt(c)} coins`;art=I.coin}}
- if(x.t==='item'){x={...x,l:lootL(x)};const i=place(x.l);if(i<0){const c=cv(x.l);addCoins(c);t=`${NAMES[x.l-1]} (board full, sold for ${fmt(c)} coins)`}else{t=`A ${NAMES[x.l-1]}!`;if(x.l>S.best){S.best=x.l;renderColl()}renderBoard()}art=spr(x.l).replace('<svg','<svg ')}
+ if(x.t==='upgrade'){const open_=UP.filter(u=>S.up[u.k]<u.mx);if(open_.length){const u=open_[Math.floor(Math.random()*open_.length)];S.up[u.k]++;t=`${u.n} upgraded to Lv ${S.up[u.k]}!`;art=I.gear}else{const c=unit()*20;addCoins(c);t=`+${fmt(c)} coins`;art=I.coin}}
+ if(x.t==='item'){const tl=lootL(x),v=tl<FLAV_T?tl:mk(tl,1+Math.floor(Math.random()*flavorCount()));x={...x,l:tl};const i=place(v);if(i<0){const c=cv(x.l);addCoins(c);t=`${itemName(v)} (board full, sold for ${fmt(c)} coins)`}else{t=`A ${itemName(v)}!`;if(x.l>S.best){S.best=x.l;renderColl()}renderBoard()}art=spr(x.l).replace('<svg','<svg ')}
  return{t,art}};
 const openC=free=>{if(free){if(now()<S.freeAt)return;S.freeAt=now()+(premium()?FREE_MS/2:FREE_MS)}else{if(S.gems<CHEST)return;S.gems-=CHEST}S.stats.chests++;
  const cs=$('cs');if(cs&&!reduced)cs.classList.add('shake');box.querySelectorAll('button').forEach(b=>b.disabled=true);
  setTimeout(()=>{const x=roll(),g=grant(x);g.r=x.r;if(x.r!=='Common')vib(80);Snd.play('chest');open(`<h2>You got…</h2><p style="text-align:center;font:400 20px 'Lilita One';color:${RCOL[g.r]}">${g.r}</p><div class="big">${g.art}</div><p style="text-align:center;font-size:20px;color:var(--ink)"><b>${g.t}</b></p><div class="cta"><button class="btn" data-act="chest">Open another</button><button class="btn ghost2" data-act="close">Close</button></div>`);hud();save()},reduced?50:800)};
 
-const showAd=(label,cb0)=>{const cb=()=>{S.stats.ads++;cb0()};if(NATIVE){close();Monet.rewarded().then(ok=>{if(ok){cb();hud();save()}else toast('No ad available, try again soon')});return}let n=5;open(`<div class="adscreen"><p>Sponsored</p><div class="n" id="adn">${n}</div><p>Rewarded ad placeholder.<br>In the app, a Google AdMob video plays here.</p><button class="btn ad" id="adc" disabled>Claim: ${label}</button></div>`);
+const adsLeft=()=>{const k=dayKey();if(S.adDay.d!==k)S.adDay={d:k,n:0};return Math.max(0,AD_CAP-S.adDay.n)};
+const showAd=(label,cb0)=>{if(!adsLeft()){toast('No more reward ads today. Come back tomorrow!');return}const cb=()=>{S.stats.ads++;S.adDay.n++;cb0()};if(NATIVE){close();Monet.rewarded().then(ok=>{if(ok){cb();hud();save()}else toast('No ad available, try again soon')});return}let n=5;open(`<div class="adscreen"><p>Sponsored</p><div class="n" id="adn">${n}</div><p>Rewarded ad placeholder.<br>In the app, a Google AdMob video plays here.</p><button class="btn ad" id="adc" disabled>Claim: ${label}</button></div>`);
  const iv=setInterval(()=>{n--;const el=$('adn');if(!el){clearInterval(iv);return}el.textContent=Math.max(0,n);if(n<=0){clearInterval(iv);const b=$('adc');b.disabled=false;b.onclick=()=>{cb();close();hud();save()}}},1000)};
 
 const boost=ms=>{S.boostUntil=Math.max(now(),S.boostUntil)+ms;toast('2× coins active!')};
@@ -577,7 +702,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a!=='reset')resetArm=false;
  switch(a){
  case'bake':bake();break;
- case'login':if(S.login.claimed!==dayKey()){const r=LOGIN[S.login.idx],v=lAmt(r);S.login.claimed=dayKey();if(r.t==='coins')addCoins(v);else if(r.t==='energy')S.energy+=v;else S.gems+=v;if(premium()){S.gems+=20;toast('Premium daily bonus: +20 gems')}else toast(`Day ${S.login.idx+1}: +${fmt(v)} ${r.t}`);Snd.play('coin')}close();break;
+ case'login':if(S.login.claimed!==dayKey()){const r=LOGIN[S.login.idx],v=lAmt(r);S.login.claimed=dayKey();if(r.t==='coins')addCoins(v);else if(r.t==='energy')S.energy+=v;else S.sprays+=v;if(premium()){S.gems+=20;S.sprays+=2;toast('Premium daily bonus: +20 gems, +2 sprays')}else toast(`Day ${S.login.idx+1}: +${fmt(v)} ${r.t}`);Snd.play('coin')}close();break;
  case'toMap':show('sMap');break;
  case'startPlay':if(!A.mode)openAcct('map');else show('sMap');break;
  case'acct':openAcct(acctNext);break;
@@ -593,9 +718,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  case'opt':{const k=b.dataset.k;S.opt[k]=!S.opt[k];if(k==='sfx'&&S.opt.sfx)Snd.play('coin');if(k==='vib')vib(30);openOptions();break}
  case'node':{const n=+b.dataset.n;if(n===S.stage.n)show('sGame');else if(n<S.stage.n)toast(`Level ${n} completed`);else toast(`Finish level ${S.stage.n} first`);break}case'shop':openShop();break;case'chest':openChest();break;case'boost':openShop('boosts');break;
  case'close':close();break;case'tab':openShop(b.dataset.t);break;
- case'up':{const u=UP.find(x=>x.k===b.dataset.k),c=upCost(u);if(S.coins>=c&&S.up[u.k]<8){S.coins-=c;S.up[u.k]++;toast(u.n+' upgraded!')}openShop();break}
+ case'up':{const u=UP.find(x=>x.k===b.dataset.k),c=upCost(u);if(S.coins>=c&&S.up[u.k]<u.mx){S.coins-=c;S.up[u.k]++;toast(u.n+' upgraded!')}openShop();break}
  case'egem':if(S.gems>=30){S.gems-=30;S.energy+=25;toast('+25 energy')}openShop();break;
  case'ead':showAd('+10 energy',()=>{S.energy+=10;toast('+10 energy')});break;
+ case'spgem':if(S.gems>=40){S.gems-=40;S.sprays+=3;toast('+3 Cleaning Sprays')}openShop();break;
+ case'shgem':if(S.gems>=40){S.gems-=40;S.shieldUntil=Math.max(now(),S.shieldUntil)+30*60e3;toast('Fail Shield on for 30 minutes')}openShop();break;
  case'dgem':if(S.gems>=50){S.gems-=50;boost(30*60e3)}openShop();break;
  case'dad':showAd('2× coins for 10 min',()=>boost(10*60e3));break;
  case'skip':if(S.gems>=40){S.gems-=40;S.freeAt=0;toast('Free chest ready!')}openShop();break;
@@ -621,24 +748,22 @@ if(!S.board.some(Boolean)){[1,1,1,2,2].forEach(l=>place(l))}
 
 Monet.onGrant=id=>{if(id==='premium_monthly'){const was=premium();S.premiumUntil=Math.max(S.premiumUntil,now())+31*864e5;if(!was){Snd.play('win');toast('Welcome to Premium! Auto-merger and Auto-chef are on')}}
  else if(id.startsWith('coins_')){const c=COINPACKS_EUR.find(x=>x.id===id);if(c){const v=unit()*c.m;addCoins(v);toast(`+${fmt(v)} coins. Thank you!`)}}
- else if(id==='starter_pack'){if(!S.starter){S.starter=true;S.gems+=500;S.energy+=50;if(S.up.oven<8)S.up.oven++;Snd.play('win');toast('Starter Pack: +500 gems, +50 energy!')}}
+ else if(id==='starter_pack'){if(!S.starter){S.starter=true;S.gems+=500;S.energy+=50;if(S.up.oven<10)S.up.oven++;Snd.play('win');toast('Starter Pack: +500 gems, +50 energy!')}}
  else if(id.startsWith('gems_')){const g=+id.slice(5);S.gems+=g;toast(`+${g} gems. Thank you!`)}
  hud();save();if(ov.classList.contains('on')&&box.querySelector('.tabs'))openShop()};
 let monetStarted=false;const startMonet=()=>{if(monetStarted)return;monetStarted=true;Monet.init().finally(()=>Cloud.init())};
 if(NATIVE){document.addEventListener('deviceready',startMonet,{once:true});setTimeout(startMonet,2500)}
 ensureDaily();if(!S.stage.base||S.stage.base.bakes===undefined)S.stage.base={...S.stats};
 tickEnergy();renderBoard();renderColl();hud();show('sStart');
-if(!NATIVE)document.querySelector('.note').hidden=false;else document.querySelector('.note').hidden=true;
+
 let last=now(),sv=0;
 {const away=Math.min(8*3600e3,now()-S.seen);if(premium()&&away>60e3){const v=Math.round(autoRate()*away/1000);if(v>0){addCoins(v);setTimeout(()=>toast(`Auto-chef earned ${fmt(v)} coins while you were away`),1200)}}}
 let autoT=0;
-const autoMergeStep=()=>{if(drag)return;const needs={};stageDef(S.stage.n).forEach(q=>{if(q.t==='have')needs[q.l]=(needs[q.l]||0)+q.n});const c=cap(),pos={};
- S.board.forEach((l,i)=>{if(l)(pos[l]=pos[l]||[]).push(i)});
- for(const l of Object.keys(pos).map(Number).sort((a,b)=>a-b)){const ps=pos[l];if(l+1>c||ps.length<2)continue;if(needs[l]&&ps.length-2<needs[l])continue;
-  const [a,b]=ps;S.board[b]=l+1;S.board[a]=0;S.stats.merges++;if(l+1===10)S.stats.goldens++;gainXP(l);const v=Math.round(cv(l+1)*mult());addCoins(v);
-  if(l+1>S.best){S.best=l+1;renderColl();toast(`New recipe: ${NAMES[l]}!`)}
-  if(screen==='sGame'){renderBoard();pop(cells[b].firstChild);floatAt(cells[b],'auto +'+fmt(v));Snd.play('merge',l+1)}return}};
-const loop=setInterval(()=>{const t=now(),dt=(t-last)/1000;last=t;tickEnergy();if(premium()){addCoins(autoRate()*dt);if(S.autoMerge&&(autoT+=dt)>=4){autoT=0;autoMergeStep()}}hud();if((sv+=dt)>5){sv=0;save()}
+const autoMergeStep=()=>{if(drag)return;const needs=stageDef(S.stage.n).filter(q=>q.t==='have');
+ for(let i=0;i<CELLS;i++){const a=S.board[i];if(a<=0)continue;if(needs.some(q=>fits(q,a)&&S.board.filter(v=>fits(q,v)).length<=q.n))continue;
+  for(let j=i+1;j<CELLS;j++){const r=mergeRes(a,S.board[j]);if(r>0&&S.board[j]===a){doMerge(i,j,r,true);hud();save();return}}}};
+if(!S.goldenNext)S.goldenNext=now()+(30+Math.random()*30)*60e3;
+const loop=setInterval(()=>{const t=now(),dt=(t-last)/1000;last=t;tickEnergy();if(screen==='sGame'&&S.stage.n>=8&&t>S.goldenNext&&!document.hidden){S.goldenUntil=t+180e3;S.goldenNext=t+(45+Math.random()*45)*60e3;Snd.play('win');toast('GOLDEN HOUR! 3× coins and no fails for 3 minutes')}if(premium()){addCoins(autoRate()*dt);if(S.autoMerge&&(autoT+=dt)>=4){autoT=0;autoMergeStep()}}hud();if((sv+=dt)>5){sv=0;save()}
  if(ov.classList.contains('on')&&box.querySelector('[data-act="cfree"]')&&now()>=S.freeAt&&box.querySelector('[data-act="cfree"]').disabled&&!box.querySelector('.shake'))openChest()},250);
 document.addEventListener('visibilitychange',()=>{save();if(document.hidden)Cloud.save(true)});addEventListener('pagehide',()=>{save();Cloud.save(true)});
 })();
