@@ -192,6 +192,34 @@ body{position:fixed;inset:0}
 .node .boss{position:absolute;top:-22px;left:50%;width:28px;height:28px;margin-left:-14px}.node .boss svg{width:100%;height:100%}
 .node.bossn{width:66px;height:66px;margin:-33px 0 0 -33px}
 .zone.dark{background:#ff3b3b;color:#fff}
+.hud{grid-template-columns:44px 44px 1.2fr 1fr 1.25fr!important}
+.petb{position:relative;overflow:visible;padding:0}.petb svg{width:40px;height:40px}.petb.alert:after{content:'!';position:absolute;top:-5px;right:-5px;width:18px;height:18px;border-radius:50%;background:#e8452c;color:#fff;font:400 13px/18px 'Lilita One';text-align:center;animation:pulse2 1.2s infinite}
+@keyframes pulse2{50%{transform:scale(1.25)}}
+.pets{display:flex;flex-direction:column;padding:0 env(safe-area-inset-right) max(10px,env(safe-area-inset-bottom)) env(safe-area-inset-left);max-width:600px;margin:0 auto}
+.ptabs{margin:0 10px 8px!important}.ptabs button{background:var(--panel)!important}.ptabs button.on{background:var(--dark)!important;color:#fff}
+.pbody{flex:1;min-height:0;overflow-y:auto;margin:0 10px;background:var(--panel);border-radius:22px;padding:12px;border:5px solid var(--wood);overscroll-behavior:contain}
+.pcard{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.pcard:first-child{border-top:0}
+.pcard.eq{flex-direction:column;align-items:center;text-align:center;background:var(--cell);border-radius:18px;padding:12px;border:0;margin-bottom:6px}
+.pimg{width:96px;height:96px;flex:none;background:none;padding:0}.pimg svg{width:100%;height:100%}.pcard.eq .pimg{width:min(190px,40vw,26dvh);height:min(190px,40vw,26dvh)}
+.pinfo{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0;width:100%}.pinfo b{font:400 21px/1.1 'Lilita One'}.pinfo small{color:var(--mute);font-size:13px}
+.hbar{height:10px;border-radius:9px;background:color-mix(in srgb,var(--ink) 12%,transparent);overflow:hidden}.hbar i{display:block;height:100%;border-radius:9px;background:#2fbf71}.hbar.hungry i{background:#ffb020}.hbar.weak i{background:#e8452c}
+.preq{display:flex;gap:10px;align-items:center;justify-content:center;background:#fff3c4;color:#3a1d10;border-radius:14px;padding:8px 10px;margin-top:4px;text-align:left}.preq svg{width:40px;height:40px;flex:none}.preq small{color:#7a5a3a!important}
+.pbtns{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-top:4px}.pcard:not(.eq) .pbtns{justify-content:flex-start}
+.full{color:#2a8a55!important;font-weight:800}
+.pnote{font-size:13px;color:var(--mute);margin:8px 2px}
+.pempty{text-align:center;padding:20px 0}.pempty svg{width:140px;height:140px}
+.acard{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1px solid color-mix(in srgb,var(--ink) 12%,transparent)}.acard .aimg{width:70px;height:70px;flex:none}.acard .aimg svg{width:100%;height:100%}.acard .t{flex:1}.acard small{display:block;color:var(--mute);font-size:13px}
+.dress{text-align:center}.petbig{width:min(170px,26dvh);height:min(170px,26dvh);margin:0 auto}.petbig svg{width:100%;height:100%}
+.pick{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:6px 0}.chipb{background:var(--cell);border-radius:12px;min-height:36px;padding:0 12px;font-weight:800}.chipb.on{background:var(--dark);color:#fff}
+.slot{font:400 18px 'Lilita One';margin:12px 0 6px}
+.accs{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.accb{background:var(--cell);border-radius:14px;padding:6px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:110px;box-shadow:0 3px 0 rgba(0,0,0,.15)}.accb svg{width:56px;height:46px}.accb b{font-size:12px;line-height:1.2}.accb small{font-size:12px;color:var(--mute);display:flex;align-items:center;gap:2px}.accb small svg{width:14px;height:14px}
+.accb.on{background:#c9f0d4;box-shadow:0 0 0 3px #2fbf71}.accb[disabled]{opacity:.5}
+.link.dark{color:var(--ink);min-height:0;padding:0}
+.pbounce{animation:bob 2.8s ease-in-out infinite}
+.heart{position:fixed;z-index:56;pointer-events:none;color:#ff5f9e;font:400 26px 'Lilita One'}
+.petname{width:100%;min-height:48px;font:800 18px Nunito;border-radius:12px;border:2px solid var(--wood);padding:0 12px;background:#fff;color:#3a1d10;margin:8px 0}
+@media (prefers-reduced-motion:reduce){.pbounce,.petb.alert:after{animation:none}}
 </style>
 <style>
 @font-face{font-family:'Lilita One';src:url(fonts/lilita-one.woff2) format('woff2');font-weight:400;font-display:swap}
@@ -208,6 +236,7 @@ body{position:fixed;inset:0}
   <div class="srow">
     <button class="sbtn" data-act="startAch" id="bAch"></button>
     <button class="sbtn" data-act="options" id="bOpt"></button>
+    <button class="sbtn" data-act="toPets" id="bPets"></button>
     <button class="sbtn vipb" data-act="startVip" id="bVip"></button>
   </div>
   <p class="acct" id="acctLine"></p>
@@ -217,9 +246,15 @@ body{position:fixed;inset:0}
   <div class="mscroll" id="mScroll"><div class="mapc" id="mapc"></div></div>
   <div class="mfoot"><button class="play" data-act="toGame" id="mPlay">Play</button></div>
 </section>
+<section class="screen pets" id="sPets" hidden>
+  <header class="mhead"><button class="round" data-act="petBack" aria-label="Back" id="bPBack"></button><b>Pets</b><span class="mcoins" id="pCoins"></span></header>
+  <div class="tabs ptabs"><button data-act="petTab" data-t="mine">My pets</button><button data-act="petTab" data-t="adopt">Adopt</button><button data-act="petTab" data-t="dress">Wardrobe</button></div>
+  <div class="pbody" id="pBody"></div>
+</section>
 <main class="game" id="sGame" hidden>
   <div class="hud">
     <button class="round" data-act="toMap" aria-label="Level map" id="bMap"></button>
+    <button class="round petb" data-act="toPets" aria-label="Pets" id="bPet"></button>
     <div class="pill" id="pc"></div>
     <div class="pill" id="pg"></div>
     <div class="pill" id="pe"></div>
@@ -294,6 +329,7 @@ const I={
  spray:'<svg viewBox="0 0 24 24"><rect x="7" y="9" width="10" height="13" rx="2" fill="#4fd1c5" stroke="#1d6b66" stroke-width="1.6"/><path d="M9 9V6h5v3M14 7h4l1 2" fill="none" stroke="#1d6b66" stroke-width="1.6" stroke-linejoin="round"/><path d="M20 4l1-1M21 7h1.5M20 10l1 1" stroke="#1d6b66" stroke-width="1.4" stroke-linecap="round"/><rect x="9" y="13" width="6" height="5" rx="1" fill="#fff"/></svg>',
  trash:'<svg viewBox="0 0 24 24"><path d="M5 7h14l-1.2 13.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z" fill="#c9c9d6" stroke="#fff" stroke-width="1.6"/><path d="M3 7h18M9 7V4h6v3M10 11v7M14 11v7" stroke="#fff" stroke-width="1.6" stroke-linecap="round"/></svg>',
  shield:'<svg viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="#5b7cff" stroke="#1d2f86" stroke-width="1.6"/><path d="M8 12l3 3 5-6" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+ paw:'<svg viewBox="0 0 24 24"><ellipse cx="12" cy="16" rx="5.5" ry="4.5" fill="#c98a54"/><circle cx="6" cy="10" r="2.4" fill="#c98a54"/><circle cx="10" cy="6.5" r="2.4" fill="#c98a54"/><circle cx="14" cy="6.5" r="2.4" fill="#c98a54"/><circle cx="18" cy="10" r="2.4" fill="#c98a54"/></svg>',
  rocket:'<svg viewBox="0 0 64 64"><path d="M32 6c10 8 14 20 10 34H22C18 26 22 14 32 6z" fill="#7b3fe4" stroke="#2d1263" stroke-width="3" stroke-linejoin="round"/><circle cx="32" cy="24" r="5" fill="#fff"/><path d="M22 40l-8 10 12-2zM42 40l8 10-12-2z" fill="#ffc531" stroke="#2d1263" stroke-width="3" stroke-linejoin="round"/><path d="M27 44l5 14 5-14z" fill="#ff7a3a"/></svg>'
 };
 const CELLS=35,BASE_E=30,FREE_MS=4*3600e3,CHEST=150,CLEAN_E=5,AD_CAP=8;
@@ -312,7 +348,7 @@ const COINPACKS_EUR=[{id:'coins_small',m:100,p:'€0.99'},{id:'coins_medium',m:6
 const GEMPACKS=[{g:100,p:'€0.99'},{g:550,p:'€4.99',tag:'Popular · +10% extra'},{g:1200,p:'€9.99',tag:'+20% extra'},{g:2600,p:'€19.99',tag:'Best value · +30% extra'}];
 const $=s=>document.getElementById(s);
 const now=()=>Date.now();
-const DEF=()=>({ver:3,sprays:2,goldenUntil:0,goldenNext:0,shieldUntil:0,adDay:{d:'',n:0},coins:20,gems:0,energy:40,eT:now(),board:Array(CELLS).fill(0),xp:0,lvl:1,up:{oven:0,regen:0,pantry:0,income:0},seen:now(),freeAt:0,boostUntil:0,best:1,noAds:false,premiumUntil:0,autoMerge:true,starter:false,login:{last:'',idx:-1,claimed:''},combo:0,lastMerge:0,opt:{sfx:true,music:true,vib:true},stats:{bakes:0,merges:0,chests:0,ads:0,earned:0,goldens:0,stagesDone:0,streak:0,lastDay:'',fails:0,cleaned:0,lucky:0,fusions:0},stage:{n:1,base:{},told:false},daily:null,ach:{}});
+const DEF=()=>({ver:3,pets:{list:[],equipped:null,slots:3,wardrobe:[],dead:[]},sprays:2,goldenUntil:0,goldenNext:0,shieldUntil:0,adDay:{d:'',n:0},coins:20,gems:0,energy:40,eT:now(),board:Array(CELLS).fill(0),xp:0,lvl:1,up:{oven:0,regen:0,pantry:0,income:0},seen:now(),freeAt:0,boostUntil:0,best:1,noAds:false,premiumUntil:0,autoMerge:true,starter:false,login:{last:'',idx:-1,claimed:''},combo:0,lastMerge:0,opt:{sfx:true,music:true,vib:true},stats:{bakes:0,merges:0,chests:0,ads:0,earned:0,goldens:0,stagesDone:0,streak:0,lastDay:'',fails:0,cleaned:0,lucky:0,fusions:0,fed:0,adopted:0},stage:{n:1,base:{},told:false},daily:null,ach:{}});
 
 /* Monetization adapter: real AdMob + store purchases inside the app, simulated in a browser */
 const NATIVE=!!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform());
@@ -337,9 +373,9 @@ const Monet={
 };
 let lastInter=now();
 let S;
-try{const r=JSON.parse(localStorage.getItem('snackfactory_v3'));S=r&&r.ver===3&&r.board&&r.board.length===CELLS?Object.assign(DEF(),r):DEF();S.stats=Object.assign(DEF().stats,S.stats);S.opt=Object.assign(DEF().opt,S.opt);S.up=Object.assign(DEF().up,S.up);S.login=Object.assign(DEF().login,S.login||{})}catch(e){S=DEF()}
+try{const r=JSON.parse(localStorage.getItem('snackfactory_v3'));S=r&&r.ver===3&&r.board&&r.board.length===CELLS?Object.assign(DEF(),r):DEF();S.stats=Object.assign(DEF().stats,S.stats);S.opt=Object.assign(DEF().opt,S.opt);S.up=Object.assign(DEF().up,S.up);S.login=Object.assign(DEF().login,S.login||{});S.pets=Object.assign(DEF().pets,S.pets||{})}catch(e){S=DEF()}
 const save=()=>{S.seen=now();try{localStorage.setItem('snackfactory_v3',JSON.stringify(S))}catch(e){}if(typeof Cloud!=='undefined')Cloud.save(false)};
-const regenMs=()=>120000*0.92**S.up.regen;
+const regenMs=()=>120000*0.92**S.up.regen/(1+(typeof petB==='function'?petB('regen'):0));
 const premium=()=>S.premiumUntil>now();
 const maxE=()=>BASE_E+5*S.up.pantry+(premium()?10:0);
 const autoRate=()=>cv(Math.max(2,S.best-1))/120*(1+.25*S.up.income);
@@ -347,11 +383,11 @@ const capFor=done=>{let c=4;for(const l in UNL)if(done>=UNL[l])c=Math.max(c,+l);
 const nextUnlock=()=>{const c=cap();return c<MAXT?{t:c+1,at:UNL[c+1]+1}:null};
 const cap=()=>capFor(S.stage.n-1);
 const goldenOn=()=>S.goldenUntil>now(),shieldOn=()=>S.shieldUntil>now();
-const mult=()=>(1+.25*S.up.income)*(S.boostUntil>now()?2:1)*(goldenOn()?3:1);
+const mult=()=>(1+.25*S.up.income)*(S.boostUntil>now()?2:1)*(goldenOn()?3:1)*(1+petB('coins'));
 const ovenBase=n=>n>320?3:n>180?2:n>60?1:0;
 const flavorCount=()=>S.stage.n<60?2:S.stage.n<150?3:4;
-const bakeFailP=()=>{const n=S.stage.n;if(n<15||goldenOn()||shieldOn())return 0;let p=Math.min(.2,.01+(n-15)*.0008);if(n>400)p+=.08;return premium()?p/2:p};
-const mergeFailP=()=>{const n=S.stage.n;if(n<25||goldenOn()||shieldOn())return 0;let p=Math.min(.14,.006+(n-25)*.00035);if(n>400)p+=.06;return premium()?p/2:p};
+const bakeFailP=()=>{const n=S.stage.n;if(n<15||goldenOn()||shieldOn())return 0;let p=Math.min(.2,.01+(n-15)*.0008);if(n>400)p+=.08;p*=1-petB('bakefail');return premium()?p/2:p};
+const mergeFailP=()=>{const n=S.stage.n;if(n<25||goldenOn()||shieldOn())return 0;let p=Math.min(.14,.006+(n-25)*.00035);if(n>400)p+=.06;p*=1-petB('mergefail');return premium()?p/2:p};
 const fusionOn=()=>S.stage.n>FUSION_LVL;
 /* result of merging a onto b: >0 new item, 0 = not the same snack, -8 flavors differ, -9 rainbow only with rainbow, -7 locked */
 const mergeRes=(a,b)=>{if(a<=0||b<=0)return 0;const t=T(a);if(t!==T(b)||t>=MAXT)return 0;if(t+1>cap())return -7;const fa=F(a),fb=F(b),nt=t+1;
@@ -388,7 +424,7 @@ const renderBoard=()=>{S.board.forEach((l,i)=>{if(prev[i]===l)return;prev[i]=l;c
 const renderColl=()=>{const c=cap();$('coll').innerHTML=NAMES.map((n,i)=>`<div title="${i+1>c?n+': unlocks at level '+(UNL[i+1]+1):n}" class="${i+1>S.best?'lock':''}${i+1>c?' locked':''}">${spr(i+1)}${i+1>c?'<em>'+(UNL[i+1]+1)+'</em>':''}</div>`).join('')};
 
 $('aShop').innerHTML=I.shop+'Shop';
-$('bAch').innerHTML=I.trophy+'Achievements';$('bOpt').innerHTML=I.gear+'Options';$('bVip').innerHTML=I.crown+'Premium';$('bBack').innerHTML=I.back;$('bMap').innerHTML=I.map;
+$('bAch').innerHTML=I.trophy+'Achievements';$('bOpt').innerHTML=I.gear+'Options';$('bPets').innerHTML=I.paw+'Pets';$('bPBack').innerHTML=I.back;$('bVip').innerHTML=I.crown+'Premium';$('bBack').innerHTML=I.back;$('bMap').innerHTML=I.map;
 $('hero').innerHTML=`<div class="big">${spr(16)}</div>`+[[5,0,20,0],[6,215,10,.6],[4,8,118,1.2],[8,214,116,.3],[7,120,150,.9]].map(([l,x,y,d])=>`<div class="s" style="left:${x}px;top:${y}px;animation-delay:${d}s">${spr(l)}</div>`).join('');
 $('aGoals').innerHTML=I.trophy+'Goals<span class="badge red" id="gb" hidden></span>';
 $('aChest').innerHTML=I.chest+'Chest<span class="badge" id="cb" hidden>FREE</span>';
@@ -400,7 +436,7 @@ const hud=()=>{
  $('lv').textContent='Chef rank '+S.lvl;$('xp').style.width=Math.min(100,S.xp/need()*100)+'%';
  $('aBake').querySelector('span').innerHTML='uses 1 '+I.bolt;
  $('cb').hidden=now()<S.freeAt;
- const gc=claimable(),gb=$('gb');gb.hidden=!gc;gb.textContent=gc;renderStage();
+ renderPetBtn();const gc=claimable(),gb=$('gb');gb.hidden=!gc;gb.textContent=gc;renderStage();
  const b=$('bb');const bt=goldenOn()?['★3× '+tm(S.goldenUntil-now())]:S.boostUntil>now()?['2× '+tm(S.boostUntil-now())]:shieldOn()?['Shield '+tm(S.shieldUntil-now())]:null;b.hidden=!bt;if(bt)b.textContent=bt[0];
 };
 
@@ -452,13 +488,13 @@ const openStageInfo=()=>{const n=S.stage.n,qs=stageDef(n),rw=stageReward(n);
  <div class="cta"><button class="btn" data-act="complete" ${stageDone()?'':'disabled'}>Complete level</button><button class="btn ghost2" data-act="close">Close</button></div>`)};
 const completeStage=()=>{if(!stageDone())return;const n=S.stage.n,rw=stageReward(n),zBefore=zoneOf(n).i;
  stageDef(n).filter(q=>q.t==='have').forEach(q=>{let k=q.n;for(let i=CELLS-1;i>=0&&k>0;i--)if(fits(q,S.board[i])){S.board[i]=0;k--}});
- const capBefore=cap();addCoins(rw.c);if(rw.chest)S.freeAt=0;S.sprays+=rw.sprays;S.stats.stagesDone++;Snd.play('win');vib(60);S.stage={n:n+1,base:{...S.stats},told:false};const newCap=cap();renderColl();
+ const capBefore=cap();if(n===5&&!P().list.length&&!P().dead.length){const k=newPet('kitten');P().list.push(k);P().equipped=k.id;S.stats.adopted++;setTimeout(()=>open(`<h2>A stray kitten!</h2><div class="petbig">${petSvg(k,true)}</div><p>A hungry little kitten wandered into your bakery. Meet <b>${esc(k.name)}</b>! Feed it the snacks it asks for and it gives you a coin bonus.</p><div class="cta"><button class="btn" data-act="toPets">Say hello</button></div>`),900)}addCoins(rw.c);if(rw.chest)S.freeAt=0;S.sprays+=rw.sprays;S.stats.stagesDone++;Snd.play('win');vib(60);S.stage={n:n+1,base:{...S.stats},told:false};const newCap=cap();renderColl();
  renderBoard();renderStage();hud();save();const zNew=zoneOf(n+1);
  open(`<h2>${isBoss(n)?'Boss defeated!':`Level ${n} complete!`}</h2><div class="big">${I.trophy}</div><p style="text-align:center;font-size:20px;color:var(--ink)"><b>+${fmt(rw.c)} coins${rw.chest?' · free chest':''}${rw.sprays?` · ${rw.sprays} sprays`:''}</b></p>${newCap>capBefore?`<div class="unlock">${spr(newCap)}<div><b>New recipe unlocked!</b><br>You can now merge into ${NAMES[newCap-1]}.${newCap===FLAV_T?' From here on, snacks come in flavors: merge matching flavors!':''}</div></div>`:''}${zNew.i!==zBefore?`<div class="unlock">${zNew.i===16?I.skull:I.map}<div><b>New area: ${zoneName(n+1)}</b><br>${zNew.i===16?'The final 100 levels. Ovens burn, flour rots. Good luck, chef.':'A new part of the map opens up.'}</div></div>`:''}${n+1===FUSION_LVL+1?`<div class="unlock">${spr(8)}<div><b>Flavor Lab open!</b><br>Merging two different flavors now makes a Rainbow snack. Rainbow only merges with Rainbow.</div></div>`:''}<p style="text-align:center">Next up${isBoss(n+1)?', a BOSS level':''}: ${stageDef(n+1).map(reqText).join(', ')}.</p><div class="cta"><button class="btn" data-act="close">Let's go</button></div>`)};
 
 const dayKey=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-const DPOOL=[{t:'bakes',n:30},{t:'merges',n:25},{t:'chests',n:1},{t:'ads',n:1},{t:'cleaned',n:1},{t:'earned'}];
-const dText=g=>({bakes:`Bake ${g.n} times`,merges:`Merge ${g.n} times`,chests:`Open ${g.n} chest${g.n>1?'s':''}`,ads:'Watch a reward video',cleaned:`Clean ${g.n} junk item`,stagesDone:`Complete ${g.n} levels`,earned:`Earn ${fmt(g.n)} coins`})[g.t];
+const DPOOL=[{t:'fed',n:2},{t:'bakes',n:30},{t:'merges',n:25},{t:'chests',n:1},{t:'ads',n:1},{t:'cleaned',n:1},{t:'earned'}];
+const dText=g=>({bakes:`Bake ${g.n} times`,merges:`Merge ${g.n} times`,chests:`Open ${g.n} chest${g.n>1?'s':''}`,ads:'Watch a reward video',cleaned:`Clean ${g.n} junk item`,fed:`Feed your pets ${g.n} times`,stagesDone:`Complete ${g.n} levels`,earned:`Earn ${fmt(g.n)} coins`})[g.t];
 const ensureDaily=()=>{const k=dayKey();if(S.daily&&S.daily.day===k)return;
  const y=dayKey(new Date(now()-864e5));S.stats.streak=S.stats.lastDay===y?S.stats.streak+1:1;S.stats.lastDay=k;
  const r=rng(+k.replace(/-/g,'')),pool=[...DPOOL],g=[];while(g.length<3)g.push(pool.splice(Math.floor(r()*pool.length),1)[0]);
@@ -476,6 +512,8 @@ const ACH=[
  {k:'earned',n:'Snack Tycoon',d:'Earn coins in total',tiers:[1e3,1e5,1e7,1e9,1e11,1e13]},
  {k:'chests',n:'Treasure Hunter',d:'Open chests',tiers:[3,25,100,500]},
  {k:'upgrades',n:'Factory Builder',d:'Buy upgrades',tiers:[3,10,25,49]},
+ {k:'fed',n:'Pet Lover',d:'Feed pets',tiers:[5,30,150,500,2000]},
+ {k:'adopted',n:'Pet Collector',d:'Adopt pets',tiers:[1,3,5,7]},
  {k:'streak',n:'Regular',d:'Play days in a row',tiers:[3,7,14,30,100]}
 ];
 const achVal=a=>a.k==='best'?S.best:a.k==='upgrades'?S.up.oven+S.up.regen+S.up.pantry+S.up.income:S.stats[a.k]||0;
@@ -521,7 +559,7 @@ const zoneOf=n=>{if(n<=100){const k=Math.floor((n-1)/10);return{i:k,from:k*10+1,
 const zoneInfo=z=>z.i<17?{name:ZL[z.i][0],col:ZL[z.i][1],deco:ZL[z.i][2],dark:z.i===16}:{name:'Endless Oven '+ROMAN[(z.i-17)%10]+(z.i-17>=10?'+':''),col:'#1d1030',deco:16,dark:true};
 const zoneName=n=>zoneInfo(zoneOf(n)).name;
 
-const show=s=>{screen=s;['sStart','sMap','sGame'].forEach(id=>{$(id).hidden=id!==s});
+const show=s=>{if(s==='sPets'&&screen!=='sPets')petReturn=screen;screen=s;['sStart','sMap','sGame','sPets'].forEach(id=>{$(id).hidden=id!==s});if(s==='sPets')renderPets();
  if(s==='sStart'){renderAcct()}if(s==='sStart')$('startLvl').textContent=S.stats.stagesDone?`Level ${S.stage.n} · Chef rank ${S.lvl}`:'Ready to bake?';
  if(s==='sMap')renderMap();if(s==='sGame'){builtStage=0;renderColl();hud();requestAnimationFrame(fitBoard);setTimeout(showHand,350)}else hideHand();scrollTo(0,0);if(s!=='sStart'&&checkLogin())openLogin()};
 const renderMap=()=>{const cur=S.stage.n,N=Math.max(500,Math.ceil((cur+20)/50)*50),RH=92,c=$('mapc'),W=c.clientWidth||360,H=N*RH+40;
@@ -595,7 +633,7 @@ const Cloud={busy:false,
    <p>The one you don't pick is replaced.</p>`);return}
   toast(`Signed in as ${A.name}. Cloud save is on`);renderAcct();this.save(true)}
 };
-const loadState=r=>{if(!r||r.ver!==3)return DEF();const s=Object.assign(DEF(),r);s.stats=Object.assign(DEF().stats,s.stats);s.opt=Object.assign(DEF().opt,s.opt);s.up=Object.assign(DEF().up,s.up);s.login=Object.assign(DEF().login,s.login||{});return s};
+const loadState=r=>{if(!r||r.ver!==3)return DEF();const s=Object.assign(DEF(),r);s.stats=Object.assign(DEF().stats,s.stats);s.opt=Object.assign(DEF().opt,s.opt);s.up=Object.assign(DEF().up,s.up);s.login=Object.assign(DEF().login,s.login||{});s.pets=Object.assign(DEF().pets,s.pets||{});return s};
 const applyCloud=()=>{if(!pendingCloud)return;S=loadState(pendingCloud);pendingCloud=null;prev.fill(-1);builtStage=0;renderBoard();renderColl();hud();save();show(screen);toast('Cloud save loaded');renderAcct()};
 const renderAcct=()=>{const el=$('acctLine');if(!el)return;
  el.innerHTML=signedIn()?`${I.cloud}<span>Signed in as <b>${A.name.replace(/[<>&"]/g,'')}</b> · cloud save on</span>`:A.mode==='guest'?`${I.phone}<span>Guest · saved on this device only</span><button class="link" data-act="acct">Sign in</button>`:''};
@@ -607,8 +645,118 @@ const openGuestWarn=()=>{guestOk=false;open(`<h2>Playing as guest</h2><div class
  <label class="agree"><input type="checkbox" id="guestChk" data-act="guestChk"> I understand and agree that my progress can be lost</label>
  <div class="cta"><button class="btn" data-act="guestGo" id="guestGo" disabled>Play as guest</button><button class="btn ghost2" data-act="acct">Back</button></div>`)};
 
+/* ---------- Pets: adopt, feed, grow, dress up; the equipped pet gives a bonus ---------- */
+const PETS={
+ kitten:{n:'Kitten',price:{c:1500},b:{coins:.15},d:'+15% coins from merges',c1:'#ffb25e',c2:'#fff1dc',ol:'#8a4a1a'},
+ puppy:{n:'Puppy',price:{c:4000},b:{bakefail:.3},d:'30% fewer burnt or moldy bakes',c1:'#c98a54',c2:'#fbe7c9',ol:'#5e3416'},
+ bunny:{n:'Bunny',price:{c:10000},b:{regen:.12},d:'Energy refills 12% faster',c1:'#f6f3ee',c2:'#ffd8e6',ol:'#8a7a70'},
+ hamster:{n:'Hamster',price:{c:25000},b:{lucky:.02},d:'+2% lucky merge chance',c1:'#e8b07a',c2:'#fff3e0',ol:'#7a4a22'},
+ fox:{n:'Fox',price:{g:300},b:{oven:.1},d:'+10% chance to bake one tier higher',c1:'#f07a32',c2:'#fff6ec',ol:'#7a2e0a'},
+ unicorn:{n:'Unicorn',price:{g:600},b:{mergefail:.4,coins:.05},d:'40% fewer failed merges, +5% coins',c1:'#fffaff',c2:'#f3e3ff',ol:'#8a6aa0'},
+ dragon:{n:'Dragon',price:{g:900},b:{coins:.25,bakefail:.2,mergefail:.2},d:'+25% coins and 20% fewer failures',c1:'#6cc04a',c2:'#e9f7b0',ol:'#2e6b1e'}
+};
+const PNAMES=['Mochi','Biscuit','Muffin','Pudding','Cookie','Waffles','Nugget','Sprinkles','Toffee','Pretzel','Crumble','Peanut','Bagel','Dumpling','Churro','Fudge','Maple','Pickles','Scone','Tiramisu'];
+const ACC=[
+ {id:'chef',slot:'hat',n:'Chef Hat',price:{c:2000}},{id:'party',slot:'hat',n:'Party Hat',price:{c:3500}},{id:'beret',slot:'hat',n:'Baker Beret',price:{c:6000}},{id:'flowers',slot:'hat',n:'Flower Crown',price:{c:9000}},{id:'crown',slot:'hat',n:'Royal Crown',price:{g:150}},
+ {id:'apron',slot:'outfit',n:'Apron',price:{c:2500}},{id:'bowtie',slot:'outfit',n:'Bow Tie',price:{c:4000}},{id:'scarf',slot:'outfit',n:'Cosy Scarf',price:{c:7000}},{id:'cape',slot:'outfit',n:'Hero Cape',price:{g:120}},
+ {id:'spoon',slot:'tool',n:'Wooden Spoon',price:{c:1500}},{id:'whisk',slot:'tool',n:'Whisk',price:{c:3000}},{id:'rollpin',slot:'tool',n:'Rolling Pin',price:{c:5000}},{id:'spatula',slot:'tool',n:'Golden Spatula',price:{g:100}}];
+const ACCSVG={
+ chef:'<path d="M35 22h30v-5a9 9 0 0 0-4-15 10 10 0 0 0-18-1 9 9 0 0 0-8 16z" fill="#fff" stroke="#c8c0b6" stroke-width="2.5"/><rect x="35" y="19" width="30" height="7" rx="2" fill="#f1ebe3" stroke="#c8c0b6" stroke-width="2.5"/>',
+ party:'<path d="M50 -2L38 22h24z" fill="#5b7cff" stroke="#24338a" stroke-width="2.5" stroke-linejoin="round"/><path d="M44 12l9 5M41 18l13 3" stroke="#ffd34d" stroke-width="3"/><circle cx="50" cy="-2" r="4" fill="#ff5f9e"/>',
+ beret:'<ellipse cx="46" cy="19" rx="20" ry="7" fill="#d8342a" stroke="#7a1d10" stroke-width="2.5" transform="rotate(-10 46 19)"/><path d="M46 11v-4" stroke="#7a1d10" stroke-width="3" stroke-linecap="round"/>',
+ flowers:'<g stroke="#2e6b2a" stroke-width="1.5"><circle cx="32" cy="26" r="5" fill="#ff9ec4"/><circle cx="41" cy="20" r="5" fill="#ffe17a"/><circle cx="50" cy="18" r="5" fill="#c8b6ff"/><circle cx="59" cy="20" r="5" fill="#ff9ec4"/><circle cx="68" cy="26" r="5" fill="#ffe17a"/></g>',
+ crown:'<path d="M34 24l-2-16 9 7 9-11 9 11 9-7-2 16z" fill="#ffc531" stroke="#a46a00" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="16" r="2.6" fill="#e8452c"/><circle cx="40" cy="19" r="2" fill="#4fd1c5"/><circle cx="60" cy="19" r="2" fill="#4fd1c5"/>',
+ apron:'<path d="M38 62h24l3 26H35z" fill="#fff" stroke="#c8c0b6" stroke-width="2.5" stroke-linejoin="round"/><rect x="44" y="72" width="12" height="8" rx="2" fill="#ffd8e6" stroke="#c46a8e" stroke-width="2"/><path d="M38 62l-6-6M62 62l6-6" stroke="#c8c0b6" stroke-width="2.5"/>',
+ bowtie:'<path d="M50 63l-11-6v12zM50 63l11-6v12z" fill="#e8452c" stroke="#7a1d10" stroke-width="2.5" stroke-linejoin="round"/><circle cx="50" cy="63" r="3" fill="#b3261e"/>',
+ scarf:'<path d="M31 58q19 10 38 0v7q-19 10-38 0z" fill="#5b7cff" stroke="#24338a" stroke-width="2.5"/><path d="M58 63l4 17h8l-4-17z" fill="#5b7cff" stroke="#24338a" stroke-width="2.5" stroke-linejoin="round"/><path d="M36 61v6M44 63v7M52 63v7" stroke="#ffd34d" stroke-width="2.5"/>',
+ cape:'',
+ spoon:'<g transform="rotate(-30 78 70)"><rect x="76" y="58" width="4" height="30" rx="2" fill="#c98a54" stroke="#7a4318" stroke-width="2"/><ellipse cx="78" cy="54" rx="6" ry="8" fill="#d8a060" stroke="#7a4318" stroke-width="2"/></g>',
+ whisk:'<g transform="rotate(-25 78 70)"><rect x="76" y="66" width="4" height="22" rx="2" fill="#e8452c" stroke="#7a1d10" stroke-width="2"/><path d="M78 66c-9-6-9-22 0-24 9 2 9 18 0 24M78 66c-4-6-4-20 0-24 4 4 4 18 0 24" fill="none" stroke="#9aa7b8" stroke-width="2"/></g>',
+ rollpin:'<g transform="rotate(-15 76 82)"><rect x="60" y="78" width="32" height="9" rx="4" fill="#e0b07a" stroke="#7a4318" stroke-width="2"/><rect x="54" y="80" width="7" height="5" rx="2" fill="#c98a54"/><rect x="91" y="80" width="7" height="5" rx="2" fill="#c98a54"/></g>',
+ spatula:'<g transform="rotate(-28 78 70)"><rect x="76" y="62" width="4" height="26" rx="2" fill="#a46a00"/><rect x="70" y="44" width="16" height="18" rx="3" fill="#ffd34d" stroke="#a46a00" stroke-width="2"/><path d="M75 49v8M81 49v8" stroke="#a46a00" stroke-width="1.6"/></g>'};
+const CAPESVG='<path d="M30 56q20-8 40 0l8 34H22z" fill="#7b3fe4" stroke="#2d1263" stroke-width="2.5" stroke-linejoin="round"/>';
+const STAGES_P=[{n:'Baby',s:.72,m:.4},{n:'Child',s:.86,m:.7},{n:'Adult',s:1,m:1}];
+const GROW=[9,30]; /* meals to become a child, then an adult */
+const EQ_MS=8*3600e3,UNEQ_MS=24*3600e3;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+const P=()=>S.pets;
+const stageOf=p=>p.meals>=GROW[1]?2:p.meals>=GROW[0]?1:0;
+const moodOf=p=>p.health>=70?'happy':p.health>=40?'hungry':'weak';
+const moodMult=p=>p.health>=70?1:p.health>=40?.7:.35;
+const eqPet=()=>P().list.find(p=>p.id===P().equipped)||null;
+const accCount=p=>['hat','outfit','tool'].filter(k=>p.acc&&p.acc[k]).length;
+const petB=k=>{const p=eqPet();if(!p)return 0;const b=PETS[p.kind].b[k]||0;return b*STAGES_P[stageOf(p)].m*moodMult(p)*(1+.04*accCount(p))};
+const petBonusText=p=>{const pct=Math.round(STAGES_P[stageOf(p)].m*moodMult(p)*(1+.04*accCount(p))*100);return`${PETS[p.kind].d} · working at ${pct}%`};
+const reqTier=eq=>{const c=cap();return Math.max(2,Math.min(c-1,c-(eq?1:2)-Math.floor(Math.random()*2)))};
+const newPet=(kind,name)=>({id:'p'+now().toString(36)+Math.floor(Math.random()*1e4),kind,name:(name||PNAMES[Math.floor(Math.random()*PNAMES.length)]).slice(0,14),born:now(),meals:0,health:100,req:null,due:now()+20*60e3,acc:{},lastPet:0});
+const petMs=p=>p.id===P().equipped?EQ_MS:UNEQ_MS;
+/* catch up on missed meals: an unfed request when the next one is due counts as a miss */
+let deadQueue=[];
+const processPets=()=>{const t=now();let changed=false;
+ for(const p of [...P().list]){let guard=0;while(t>=p.due&&guard++<60){if(p.req){p.health-=p.id===P().equipped?25:20;p.missed=(p.missed||0)+1}
+   p.req={t:reqTier(p.id===P().equipped)};p.due+=petMs(p);changed=true;
+   if(p.health<=0){P().list=P().list.filter(x=>x.id!==p.id);if(P().equipped===p.id)P().equipped=null;P().dead.unshift({...p,health:0,diedAt:t});P().dead=P().dead.slice(0,5);deadQueue.push(p);break}}}
+ if(changed){save();if(screen==='sPets')renderPets()}
+ if(deadQueue.length&&!ov.classList.contains('on')){const p=deadQueue.shift();Snd.play('err');open(`<h2>${esc(p.name)} is gone</h2><div class="petbig">${petSvg({...p,health:10})}</div><p>Your ${PETS[p.kind].n.toLowerCase()} missed too many meals and didn't make it. Its bonus is gone too.</p><p>You can still bring ${esc(p.name)} back within 24 hours.</p><div class="cta"><button class="btn" data-act="petRevive" data-id="${p.id}" ${S.gems<REVIVE?'disabled':''}>Revive for ${I.gem}${REVIVE}</button><button class="btn ghost2" data-act="close">Say goodbye</button></div>`)}};
+const REVIVE=100;
+const petFace=(p,m)=>m==='happy'?'<path d="M37 43q4-5 8 0M55 43q4-5 8 0" stroke="#3a1d10" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M44 51q6 6 12 0" stroke="#3a1d10" stroke-width="2.6" fill="none" stroke-linecap="round"/><circle cx="35" cy="50" r="4" fill="#ff9ec4" opacity=".7"/><circle cx="65" cy="50" r="4" fill="#ff9ec4" opacity=".7"/>'
+ :m==='hungry'?'<circle cx="41" cy="42" r="3.4" fill="#3a1d10"/><circle cx="59" cy="42" r="3.4" fill="#3a1d10"/><circle cx="42" cy="41" r="1.1" fill="#fff"/><circle cx="60" cy="41" r="1.1" fill="#fff"/><ellipse cx="50" cy="53" rx="3" ry="3.4" fill="#3a1d10"/><path d="M70 30q3 5 0 7q-3-2 0-7z" fill="#7fd0ff"/>'
+ :'<path d="M37 41l7 3M63 41l-7 3" stroke="#3a1d10" stroke-width="3" stroke-linecap="round"/><path d="M44 54q3-3 6 0t6 0" stroke="#3a1d10" stroke-width="2.6" fill="none" stroke-linecap="round"/><text x="66" y="24" font-size="11" font-family="sans-serif" font-weight="700" fill="#8a7a9a">z z</text>';
+const petSvg=(p,big)=>{const k=PETS[p.kind],m=moodOf(p),st=STAGES_P[stageOf(p)],c1=k.c1,c2=k.c2,ol=k.ol,a=p.acc||{};let back='',ears='',extra='',tail='';
+ if(p.kind==='kitten'){ears=`<path d="M30 32L28 10l16 12zM70 32l2-22-16 12z" fill="${c1}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/><path d="M32 26l-1-9 7 6zM68 26l1-9-7 6z" fill="#ffb3c8"/>`;extra=`<path d="M28 48h-9M28 52l-8 3M72 48h9M72 52l8 3" stroke="${ol}" stroke-width="1.8" stroke-linecap="round"/><path d="M40 24l2 6M50 21v6M60 24l-2 6" stroke="#e08a30" stroke-width="2.5" stroke-linecap="round"/>`;tail=`<path d="M72 80q20-2 14-24" stroke="${ol}" stroke-width="11" fill="none" stroke-linecap="round"/><path d="M72 80q20-2 14-24" stroke="${c1}" stroke-width="6" fill="none" stroke-linecap="round"/>`}
+ if(p.kind==='puppy'){ears=`<ellipse cx="27" cy="40" rx="8" ry="16" fill="#8a5a32" stroke="${ol}" stroke-width="3" transform="rotate(18 27 40)"/><ellipse cx="73" cy="40" rx="8" ry="16" fill="#8a5a32" stroke="${ol}" stroke-width="3" transform="rotate(-18 73 40)"/>`;extra=`<ellipse cx="58" cy="33" rx="7" ry="6" fill="#a66d3e" opacity=".6"/>`;tail=`<path d="M72 78q14-6 12-18" stroke="${ol}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M72 78q14-6 12-18" stroke="${c1}" stroke-width="4.5" fill="none" stroke-linecap="round"/>`}
+ if(p.kind==='bunny'){ears=`<ellipse cx="40" cy="12" rx="7" ry="19" fill="${c1}" stroke="${ol}" stroke-width="3"/><ellipse cx="60" cy="12" rx="7" ry="19" fill="${c1}" stroke="${ol}" stroke-width="3"/><ellipse cx="40" cy="13" rx="3" ry="13" fill="#ffb3c8"/><ellipse cx="60" cy="13" rx="3" ry="13" fill="#ffb3c8"/>`;tail=`<circle cx="74" cy="80" r="8" fill="#fff" stroke="${ol}" stroke-width="2.5"/>`}
+ if(p.kind==='hamster'){ears=`<circle cx="31" cy="24" r="8" fill="${c1}" stroke="${ol}" stroke-width="3"/><circle cx="69" cy="24" r="8" fill="${c1}" stroke="${ol}" stroke-width="3"/><circle cx="31" cy="24" r="3.5" fill="#ffb3c8"/><circle cx="69" cy="24" r="3.5" fill="#ffb3c8"/>`;extra=`<ellipse cx="32" cy="50" rx="8" ry="6" fill="#fff3e0"/><ellipse cx="68" cy="50" rx="8" ry="6" fill="#fff3e0"/>`}
+ if(p.kind==='fox'){ears=`<path d="M29 34L26 8l18 14zM71 34l3-26-18 14z" fill="${c1}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/><path d="M27 14l1 6 4-3zM73 14l-1 6-4-3z" fill="#3a1d10"/>`;extra=`<path d="M34 48q16 14 32 0q-6 12-16 12t-16-12z" fill="${c2}"/>`;tail=`<path d="M70 82q26 0 22-30q-14 6-22 30z" fill="${c1}" stroke="${ol}" stroke-width="3" stroke-linejoin="round"/><path d="M88 58q4-6 4-6q-8 2-10 8z" fill="#fff"/>`}
+ if(p.kind==='unicorn'){ears=`<path d="M33 28l-3-12 11 8zM67 28l3-12-11 8z" fill="${c1}" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`;extra=`<path d="M50 20l-4-17 9 15z" fill="#ffd34d" stroke="#a46a00" stroke-width="2" stroke-linejoin="round"/><circle cx="28" cy="34" r="6" fill="#ff9ec4"/><circle cx="26" cy="45" r="6" fill="#c8b6ff"/><circle cx="29" cy="56" r="5.5" fill="#a8e0c8"/><circle cx="36" cy="24" r="5.5" fill="#ffe17a"/>`;tail=`<path d="M72 80q18 0 16-22" stroke="#ff9ec4" stroke-width="7" fill="none" stroke-linecap="round"/><path d="M73 77q12-2 11-17" stroke="#c8b6ff" stroke-width="5" fill="none" stroke-linecap="round"/>`}
+ if(p.kind==='dragon'){back=`<path d="M30 62L6 46l8 22zM70 62l24-16-8 22z" fill="#4f9a35" stroke="${ol}" stroke-width="2.5" stroke-linejoin="round"/>`;ears=`<path d="M36 22l-6-12 12 7zM64 22l6-12-12 7z" fill="#ffd34d" stroke="#a46a00" stroke-width="2" stroke-linejoin="round"/>`;extra=`<path d="M44 20l3-6 3 6 3-6 3 6" fill="#4f9a35"/>`;tail=`<path d="M72 82q18 4 20-14" stroke="${ol}" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M72 82q18 4 20-14" stroke="${c1}" stroke-width="5" fill="none" stroke-linecap="round"/><path d="M92 68l-6-6h10z" fill="#4f9a35" stroke="${ol}" stroke-width="2"/>`}
+ const weak=m==='weak'?' filter="url(#pw)"':'';
+ return`<svg viewBox="-4 -8 108 108"${big?' class="pbounce"':''}><defs><filter id="pw"><feColorMatrix type="saturate" values=".45"/></filter></defs><ellipse cx="50" cy="94" rx="${26*st.s}" ry="5" fill="rgba(0,0,0,.15)"/>
+ <g transform="translate(50 94) scale(${st.s}) translate(-50 -94)"${weak}>${back}${a.outfit==='cape'?CAPESVG:''}${tail}
+ <ellipse cx="50" cy="72" rx="24" ry="20" fill="${c1}" stroke="${ol}" stroke-width="3"/><ellipse cx="50" cy="76" rx="13" ry="11" fill="${c2}"/>
+ <ellipse cx="39" cy="90" rx="8" ry="5" fill="${c1}" stroke="${ol}" stroke-width="2.5"/><ellipse cx="61" cy="90" rx="8" ry="5" fill="${c1}" stroke="${ol}" stroke-width="2.5"/>
+ ${a.outfit&&a.outfit!=='cape'?ACCSVG[a.outfit]:''}${ears}<circle cx="50" cy="42" r="24" fill="${c1}" stroke="${ol}" stroke-width="3"/>${extra}
+ <ellipse cx="50" cy="48" rx="3.4" ry="2.6" fill="${ol}"/>${petFace(p,m)}${a.hat?ACCSVG[a.hat]:''}${a.tool?ACCSVG[a.tool]:''}</g></svg>`};
+const accPreview=id=>{const a=ACC.find(x=>x.id===id);return`<svg viewBox="${a.slot==='hat'?'20 -6 60 40':a.slot==='tool'?'48 34 56 64':'20 44 60 52'}">${id==='cape'?CAPESVG:ACCSVG[id]}</svg>`};
+const priceTxt=pr=>pr.g?`${I.gem}${pr.g}`:`${I.coin}${fmt(pr.c)}`;
+const canPay=pr=>pr.g?S.gems>=pr.g:S.coins>=pr.c;
+const pay=pr=>{if(!canPay(pr))return false;if(pr.g)S.gems-=pr.g;else S.coins-=pr.c;return true};
+const boardHas=t=>S.board.findIndex(v=>v>0&&T(v)===t);
+const treatCost=()=>Math.max(50,unit()*4);
+const timeLeft=p=>tm(p.due-now());
+
+/* ---------- Pets screen ---------- */
+let petTab='mine',petReturn='sGame',dressId=null;
+const petCard=(p,eq)=>{const m=moodOf(p),st=STAGES_P[stageOf(p)],nextGrow=stageOf(p)<2?GROW[stageOf(p)]-p.meals:0;
+ return`<div class="pcard${eq?' eq':''}"><button class="pimg" data-act="petPat" data-id="${p.id}" aria-label="Pet ${esc(p.name)}">${petSvg(p,eq)}</button>
+ <div class="pinfo"><b>${esc(p.name)}</b><small>${st.n} ${PETS[p.kind].n}${nextGrow?` · grows in ${nextGrow} meal${nextGrow>1?'s':''}`:' · fully grown'}</small>
+ <div class="hbar ${m}"><i style="width:${Math.max(3,p.health)}%"></i></div><small class="mood">${m==='happy'?'Happy':m==='hungry'?'Hungry, bonus reduced':'Very weak! Feed it soon'} · ${Math.round(p.health)}%</small>
+ ${eq?`<small>${petBonusText(p)}</small>`:''}
+ ${p.req?`<div class="preq">${spr(p.req.t)}<span>Wants <b>1× ${NAMES[p.req.t-1]}</b><br><small>${timeLeft(p)} left</small></span></div><div class="pbtns"><button class="btn" data-act="petFeed" data-id="${p.id}" ${boardHas(p.req.t)<0?'disabled':''}>Feed</button><button class="btn ghost2" data-act="petTreat" data-id="${p.id}" ${S.coins<treatCost()?'disabled':''}>Treat ${I.coin}${fmt(treatCost())}</button></div>`
+ :`<small class="full">Full. Next meal in ${timeLeft(p)}</small>`}
+ <div class="pbtns">${eq?`<button class="btn ghost2" data-act="petUnequip">Unequip</button><button class="btn ghost2" data-act="petDress" data-id="${p.id}">Wardrobe</button>`:`<button class="btn" data-act="petEquip" data-id="${p.id}">Equip</button><button class="btn ghost2" data-act="petDress" data-id="${p.id}">Wardrobe</button>`}</div></div></div>`};
+const renderPets=()=>{const el=$('pBody');if(!el)return;processPets();
+ $('pCoins').innerHTML=`${I.coin}${fmt(S.coins)} ${I.gem}${fmt(S.gems)}`;
+ document.querySelectorAll('#sPets .tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===petTab));
+ let h='';
+ if(petTab==='mine'){const eq=eqPet(),rest=P().list.filter(p=>p!==eq);
+  if(!P().list.length)h=`<div class="pempty">${petSvg({kind:'kitten',meals:0,health:100,acc:{}})}<p><b>No pets yet</b><br>Pets give you a bonus while equipped. Adopt one and take good care of it!</p><button class="btn" data-act="petTab" data-t="adopt">Adopt a pet</button></div>`;
+  else{h=eq?petCard(eq,true):`<p class="pnote">No pet equipped. Equip one to get its bonus.</p>`;
+   h+=`<p class="pnote">Your equipped pet eats 3 times a day (every 8 hours). Others eat once a day. Miss meals and they get weaker; miss too many in a row and they're gone.</p>`;
+   h+=rest.map(p=>petCard(p,false)).join('')}
+  h+=`<div class="row"><div class="t"><b>Pet slots · ${P().list.length}/${P().slots}</b><small>Room for more pets</small></div><button class="btn" data-act="petSlot" ${S.gems<100||P().slots>=8?'disabled':''}>${P().slots>=8?'Max':'+1 for '+I.gem+'100'}</button></div>`;
+  if(P().dead.length)h+=`<p class="pnote">In memory: ${P().dead.map(d=>esc(d.name)+(now()-d.diedAt<864e5?` (<button class="link dark" data-act="petReviveAsk" data-id="${d.id}">revive</button>)`:'')).join(', ')}</p>`}
+ if(petTab==='adopt')h=`<p class="pnote">Every pet starts as a baby. Feed it to grow it into a child and then an adult; its bonus grows too.</p>`+Object.entries(PETS).map(([k,v])=>`<div class="acard"><div class="aimg">${petSvg({kind:k,meals:GROW[1],health:100,acc:{}})}</div><div class="t"><b>${v.n}</b><small>${v.d} (as a happy adult)</small></div><button class="btn" data-act="petAdopt" data-k="${k}" ${canPay(v.price)&&P().list.length<P().slots?'':'disabled'}>${priceTxt(v.price)}</button></div>`).join('')+(P().list.length>=P().slots?`<p class="pnote">All pet slots are full. Buy an extra slot under My pets.</p>`:'');
+ if(petTab==='dress'){const p=P().list.find(x=>x.id===dressId)||eqPet()||P().list[0];
+  if(!p)h=`<p class="pnote">Adopt a pet first, then dress it up here.</p>`;
+  else{dressId=p.id;h=`<div class="dress"><div class="petbig">${petSvg(p,true)}</div><div class="pick">${P().list.map(x=>`<button class="chipb${x.id===p.id?' on':''}" data-act="petDress" data-id="${x.id}">${esc(x.name)}</button>`).join('')}</div><p class="pnote">Each worn item makes the pet's bonus 4% stronger.</p></div>`+
+   ['hat','outfit','tool'].map(sl=>`<h3 class="slot">${sl==='hat'?'Hats':sl==='outfit'?'Outfits':'Baking tools'}</h3><div class="accs">${ACC.filter(a=>a.slot===sl).map(a=>{const own=P().wardrobe.includes(a.id),on=p.acc[sl]===a.id;
+    return`<button class="accb${on?' on':''}" data-act="${own?'accWear':'accBuy'}" data-id="${a.id}" ${!own&&!canPay(a.price)?'disabled':''}>${accPreview(a.id)}<b>${a.n}</b><small>${on?'Wearing':own?'Wear':priceTxt(a.price)}</small></button>`}).join('')}</div>`).join('')}}
+ el.innerHTML=h};
+const renderPetBtn=()=>{const b=$('bPet');if(!b)return;const p=eqPet();b.innerHTML=p?petSvg(p):I.paw;const hungry=P().list.some(x=>x.req&&(x.id===P().equipped||x.health<50));b.classList.toggle('alert',!!hungry)};
+
 const bake=()=>{tickEnergy();if(S.energy<1){Snd.play('err');openShop('boosts');toast('Out of energy!');return}
- const ob=ovenBase(S.stage.n),up=Math.random()<Math.min(.7,S.up.oven*.07)?1:0;let v=Math.min(cap(),1+ob+up),i=place(v);if(i<0){Snd.play('err');toast('Board full: merge, deliver or throw something away!');return}
+ const ob=ovenBase(S.stage.n),up=Math.random()<Math.min(.8,S.up.oven*.07+petB('oven'))?1:0;let v=Math.min(cap(),1+ob+up),i=place(v);if(i<0){Snd.play('err');toast('Board full: merge, deliver or throw something away!');return}
  if(S.energy>=maxE())S.eT=now();S.energy--;S.stats.bakes++;
  if(Math.random()<bakeFailP()){v=Math.random()<.5?-1:-2;S.board[i]=v;S.stats.fails++;Snd.play('err');vib(40);floatAt(cells[i],v===-1?'Burnt!':'Moldy!')}else Snd.play('pop');
  renderBoard();if(!S.stats.merges&&!handEl)setTimeout(showHand,300);pop(cells[i].firstChild);hud();save()};
@@ -620,7 +768,7 @@ const trashItem=i=>{const v=S.board[i];if(!v)return;
  prev[i]=-99;renderBoard();hud();save()};
 const doMerge=(a,b,res,auto)=>{const la=S.board[a];
  if(Math.random()<mergeFailP()){S.board[a]=0;S.board[b]=-3;S.stats.fails++;renderBoard();Snd.play('err');vib(50);floatAt(cells[b],'Merge failed!');if(!auto)toast('The merge failed and made a mess. Drag it off the board to clean it.');return}
- let r=res,lucky=false;if(T(r)<MAXT&&T(r)+1<=cap()&&Math.random()<.03){const nt=T(r)+1;r=nt<FLAV_T?nt:mk(nt,F(r)||1+Math.floor(Math.random()*flavorCount()));lucky=true;S.stats.lucky++}
+ let r=res,lucky=false;if(T(r)<MAXT&&T(r)+1<=cap()&&Math.random()<.03+petB('lucky')){const nt=T(r)+1;r=nt<FLAV_T?nt:mk(nt,F(r)||1+Math.floor(Math.random()*flavorCount()));lucky=true;S.stats.lucky++}
  const t0=now();if(!auto){S.combo=t0-S.lastMerge<2500?Math.min(S.combo+1,11):1;S.lastMerge=t0}
  S.board[b]=r;S.board[a]=0;S.stats.merges++;if(F(r)===5&&F(la)!==5)S.stats.fusions++;if(T(r)===MAXT)S.stats.goldens++;Snd.play('merge',T(r));vib(18);gainXP(T(la));
  const cm=auto?1:1+.1*(S.combo-1),bonus=Math.round(cv(T(r))*mult()*cm);addCoins(bonus);renderBoard();pop(cells[b].firstChild);
@@ -702,6 +850,24 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
  if(a!=='reset')resetArm=false;
  switch(a){
  case'bake':bake();break;
+ case'toPets':close();show('sPets');break;case'petBack':show(petReturn==='sPets'?'sGame':petReturn||'sGame');break;
+ case'petTab':petTab=b.dataset.t;if(screen!=='sPets'){close();show('sPets')}else renderPets();break;
+ case'petPat':{const pt=P().list.find(x=>x.id===b.dataset.id);if(pt){const r=b.getBoundingClientRect();for(let k=0;k<3;k++){const f=document.createElement('div');f.className='heart';f.textContent='♥';f.style.left=r.left+r.width*(.3+.2*k)+'px';f.style.top=r.top+r.height*.3+'px';document.body.appendChild(f);if(reduced)setTimeout(()=>f.remove(),600);else f.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(-50px)',opacity:0}],{duration:900+k*150}).onfinish=()=>f.remove()}
+  if(now()-(pt.lastPet||0)>3600e3){pt.lastPet=now();pt.health=Math.min(100,pt.health+3);toast(`${pt.name} loves cuddles! +3 health`)}vib(15);renderPets()}break}
+ case'petFeed':case'petTreat':{const pt=P().list.find(x=>x.id===b.dataset.id);if(!pt||!pt.req)break;
+  if(a==='petFeed'){const i=boardHas(pt.req.t);if(i<0){toast(`You need a ${NAMES[pt.req.t-1]} on your board`);break}S.board[i]=0;renderBoard()}else{if(S.coins<treatCost())break;S.coins-=treatCost()}
+  const before=stageOf(pt);pt.req=null;pt.health=Math.min(100,pt.health+20);pt.meals++;pt.missed=0;S.stats.fed++;Snd.play('coin');vib(25);
+  if(stageOf(pt)>before){Snd.play('win');open(`<h2>${esc(pt.name)} grew up!</h2><div class="petbig">${petSvg(pt,true)}</div><p>Your ${PETS[pt.kind].n.toLowerCase()} is now ${stageOf(pt)===2?'an Adult: full bonus unlocked!':'a Child: its bonus got stronger.'}</p><div class="cta"><button class="btn" data-act="close">Aww</button></div>`)}else toast(`${pt.name}: yum! +20 health`);renderPets();break}
+ case'petEquip':{const pt=P().list.find(x=>x.id===b.dataset.id);if(pt){P().equipped=pt.id;pt.due=Math.min(pt.due,now()+EQ_MS);toast(`${pt.name} is helping in the bakery`);renderPets()}break}
+ case'petUnequip':P().equipped=null;renderPets();break;
+ case'petDress':dressId=b.dataset.id;petTab='dress';if(screen!=='sPets')show('sPets');else renderPets();break;
+ case'petAdopt':{const k=b.dataset.k,v=PETS[k];open(`<h2>Adopt a ${v.n.toLowerCase()}</h2><div class="petbig">${petSvg({kind:k,meals:0,health:100,acc:{}},true)}</div><p>${v.d} once fully grown. It starts as a baby and needs food every day.</p><label for="petName"><b>Name</b></label><input class="petname" id="petName" maxlength="14" value="${PNAMES[Math.floor(Math.random()*PNAMES.length)]}"><div class="cta"><button class="btn" data-act="petAdoptGo" data-k="${k}" ${canPay(v.price)?'':'disabled'}>Adopt for ${priceTxt(v.price)}</button><button class="btn ghost2" data-act="close">Cancel</button></div>`);break}
+ case'petAdoptGo':{const k=b.dataset.k,v=PETS[k];if(P().list.length>=P().slots){toast('No free pet slot');break}if(!pay(v.price))break;const nm=(($('petName')||{}).value||'').trim();const pt=newPet(k,nm||undefined);P().list.push(pt);if(!P().equipped)P().equipped=pt.id;S.stats.adopted++;Snd.play('win');close();petTab='mine';renderPets();toast(`Welcome home, ${pt.name}!`);break}
+ case'accBuy':{const ac=ACC.find(x=>x.id===b.dataset.id);if(ac&&!P().wardrobe.includes(ac.id)&&pay(ac.price)){P().wardrobe.push(ac.id);const pt=P().list.find(x=>x.id===dressId);if(pt)pt.acc[ac.slot]=ac.id;Snd.play('coin');toast(`${ac.n} bought!`)}renderPets();break}
+ case'accWear':{const ac=ACC.find(x=>x.id===b.dataset.id),pt=P().list.find(x=>x.id===dressId);if(ac&&pt){pt.acc[ac.slot]=pt.acc[ac.slot]===ac.id?null:ac.id}renderPets();break}
+ case'petSlot':if(S.gems>=100&&P().slots<8){S.gems-=100;P().slots++;toast('Extra pet slot!')}renderPets();break;
+ case'petReviveAsk':{const d=P().dead.find(x=>x.id===b.dataset.id);if(d)open(`<h2>Revive ${esc(d.name)}?</h2><div class="petbig">${petSvg({...d,health:10})}</div><p>Bring ${esc(d.name)} back with 40% health. It keeps its age, meals and outfit.</p><div class="cta"><button class="btn" data-act="petRevive" data-id="${d.id}" ${S.gems<REVIVE?'disabled':''}>Revive for ${I.gem}${REVIVE}</button><button class="btn ghost2" data-act="close">Cancel</button></div>`);break}
+ case'petRevive':{const d=P().dead.find(x=>x.id===b.dataset.id);if(!d||now()-d.diedAt>864e5){toast('Too late to revive');close();break}if(P().list.length>=P().slots){toast('Free a pet slot first');break}if(S.gems<REVIVE)break;S.gems-=REVIVE;P().dead=P().dead.filter(x=>x.id!==d.id);const pt={...d,health:40,req:null,due:now()+EQ_MS,missed:0};delete pt.diedAt;P().list.push(pt);Snd.play('win');close();toast(`${pt.name} is back!`);if(screen==='sPets')renderPets();break}
  case'login':if(S.login.claimed!==dayKey()){const r=LOGIN[S.login.idx],v=lAmt(r);S.login.claimed=dayKey();if(r.t==='coins')addCoins(v);else if(r.t==='energy')S.energy+=v;else S.sprays+=v;if(premium()){S.gems+=20;S.sprays+=2;toast('Premium daily bonus: +20 gems, +2 sprays')}else toast(`Day ${S.login.idx+1}: +${fmt(v)} ${r.t}`);Snd.play('coin')}close();break;
  case'toMap':show('sMap');break;
  case'startPlay':if(!A.mode)openAcct('map');else show('sMap');break;
@@ -754,7 +920,7 @@ Monet.onGrant=id=>{if(id==='premium_monthly'){const was=premium();S.premiumUntil
 let monetStarted=false;const startMonet=()=>{if(monetStarted)return;monetStarted=true;Monet.init().finally(()=>Cloud.init())};
 if(NATIVE){document.addEventListener('deviceready',startMonet,{once:true});setTimeout(startMonet,2500)}
 ensureDaily();if(!S.stage.base||S.stage.base.bakes===undefined)S.stage.base={...S.stats};
-tickEnergy();renderBoard();renderColl();hud();show('sStart');
+processPets();tickEnergy();renderBoard();renderColl();hud();show('sStart');
 
 let last=now(),sv=0;
 {const away=Math.min(8*3600e3,now()-S.seen);if(premium()&&away>60e3){const v=Math.round(autoRate()*away/1000);if(v>0){addCoins(v);setTimeout(()=>toast(`Auto-chef earned ${fmt(v)} coins while you were away`),1200)}}}
@@ -763,7 +929,8 @@ const autoMergeStep=()=>{if(drag)return;const needs=stageDef(S.stage.n).filter(q
  for(let i=0;i<CELLS;i++){const a=S.board[i];if(a<=0)continue;if(needs.some(q=>fits(q,a)&&S.board.filter(v=>fits(q,v)).length<=q.n))continue;
   for(let j=i+1;j<CELLS;j++){const r=mergeRes(a,S.board[j]);if(r>0&&S.board[j]===a){doMerge(i,j,r,true);hud();save();return}}}};
 if(!S.goldenNext)S.goldenNext=now()+(30+Math.random()*30)*60e3;
-const loop=setInterval(()=>{const t=now(),dt=(t-last)/1000;last=t;tickEnergy();if(screen==='sGame'&&S.stage.n>=8&&t>S.goldenNext&&!document.hidden){S.goldenUntil=t+180e3;S.goldenNext=t+(45+Math.random()*45)*60e3;Snd.play('win');toast('GOLDEN HOUR! 3× coins and no fails for 3 minutes')}if(premium()){addCoins(autoRate()*dt);if(S.autoMerge&&(autoT+=dt)>=4){autoT=0;autoMergeStep()}}hud();if((sv+=dt)>5){sv=0;save()}
+let petT=0,petR=0;
+const loop=setInterval(()=>{const t=now(),dt=(t-last)/1000;last=t;tickEnergy();if((petT+=dt)>2){petT=0;processPets()}if(screen==='sPets'&&(petR+=dt)>30){petR=0;renderPets()}if(screen==='sGame'&&S.stage.n>=8&&t>S.goldenNext&&!document.hidden){S.goldenUntil=t+180e3;S.goldenNext=t+(45+Math.random()*45)*60e3;Snd.play('win');toast('GOLDEN HOUR! 3× coins and no fails for 3 minutes')}if(premium()){addCoins(autoRate()*dt);if(S.autoMerge&&(autoT+=dt)>=4){autoT=0;autoMergeStep()}}hud();if((sv+=dt)>5){sv=0;save()}
  if(ov.classList.contains('on')&&box.querySelector('[data-act="cfree"]')&&now()>=S.freeAt&&box.querySelector('[data-act="cfree"]').disabled&&!box.querySelector('.shake'))openChest()},250);
 document.addEventListener('visibilitychange',()=>{save();if(document.hidden)Cloud.save(true)});addEventListener('pagehide',()=>{save();Cloud.save(true)});
 })();
